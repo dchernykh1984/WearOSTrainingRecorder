@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/dchernykh1984/WearOSTrainingRecorder/compare/v0.18.0...v0.18.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **wear:** keep the Disconnect capability in the release build ([8520675](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/8520675f5e76f6bce5334ddad417555ea1286473))
+
 ## [0.18.0](https://github.com/dchernykh1984/WearOSTrainingRecorder/compare/v0.17.1...v0.18.0) (2026-12-09)
 
 
