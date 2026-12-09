@@ -149,6 +149,20 @@ object UploadQueue {
             }
         }
 
+    /**
+     * Whether an attempt's outcome may be written over what the ride says now.
+     *
+     * Not over [UploadState.SKIPPED] unless the service took the ride. An
+     * upload already under way when the rider pressed Disconnect still
+     * finishes, and its failure written down would put the ride back to
+     * waiting - for a service nobody is waiting on, and to be sent the moment
+     * it is reconnected. A success is simply true, and recorded.
+     */
+    fun mayRecord(
+        current: UploadState?,
+        outcome: UploadState,
+    ): Boolean = current != UploadState.SKIPPED || outcome == UploadState.UPLOADED
+
     private fun ranOutOfAttempts(
         workout: WorkoutSummary,
         connectorId: String,

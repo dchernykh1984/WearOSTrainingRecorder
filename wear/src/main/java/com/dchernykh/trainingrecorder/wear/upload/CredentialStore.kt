@@ -37,7 +37,31 @@ class CredentialStore(
      * more attempts every time the rider touched an unrelated setting, which is
      * the retry loop the give-up rule exists to stop.
      */
-    fun write(payload: String): Set<String> {
+    fun write(payload: String): Set<String> =
+        synchronized(LOCK) {
+            writeLocked(payload)
+        }
+
+    /**
+     * Writes back a token the watch renewed by itself, unless the rider has
+     * disconnected the service since.
+     *
+     * A renewal is a network round trip, and a disconnection that arrives
+     * during it would otherwise be undone by writing back what was read
+     * before: the service connected again on the watch, uploading for a rider
+     * who has just turned it off.
+     */
+    fun renew(
+        connectorId: String,
+        fields: Map<String, String>,
+    ) = synchronized(LOCK) {
+        val stored = read()
+        if (CredentialContract.isConnected(stored[connectorId].orEmpty())) {
+            writeLocked(CredentialContract.encode(stored + (connectorId to fields)))
+        }
+    }
+
+    private fun writeLocked(payload: String): Set<String> {
         // Parsed before it replaces anything: a payload we cannot read would
         // otherwise wipe working credentials and leave every upload stuck.
         val incoming = CredentialContract.decode(payload) ?: return emptySet()
@@ -65,6 +89,12 @@ class CredentialStore(
     }
 
     companion object {
+        /**
+         * Shared by every instance, as the listener, the upload worker and the
+         * recording screen each make their own over the same file.
+         */
+        private val LOCK = Any()
+
         /**
          * Pulls whatever the phone last published.
          *

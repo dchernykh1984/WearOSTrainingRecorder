@@ -4,6 +4,7 @@ import com.dchernykh.trainingrecorder.core.workout.UploadState
 import com.dchernykh.trainingrecorder.core.workout.WorkoutSummary
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -72,6 +73,17 @@ class UploadAbandonTest {
         val delivered = ride("ride-1", mapOf("strava" to UploadState.UPLOADED))
 
         assertEquals(listOf(delivered), UploadQueue.abandon(listOf(delivered), setOf("strava")))
+    }
+
+    @Test
+    fun anUploadUnderWayWhenTheRiderDisconnectsCannotPutTheRideBack() {
+        // It still finishes. Refused or retryable, writing that down would say
+        // "waiting to upload" again, and send the ride on reconnecting.
+        assertFalse(UploadQueue.mayRecord(UploadState.SKIPPED, UploadState.PENDING))
+        assertFalse(UploadQueue.mayRecord(UploadState.SKIPPED, UploadState.FAILED))
+        assertTrue(UploadQueue.mayRecord(UploadState.SKIPPED, UploadState.UPLOADED), "taken is taken")
+        assertTrue(UploadQueue.mayRecord(UploadState.PENDING, UploadState.FAILED), "anything else is as before")
+        assertTrue(UploadQueue.mayRecord(null, UploadState.PENDING))
     }
 
     @Test

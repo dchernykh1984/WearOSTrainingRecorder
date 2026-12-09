@@ -126,7 +126,7 @@ class WorkoutRepository(
     ) = synchronized(lock) {
         writeIndex(
             loadIndex().map {
-                if (it.id != workoutId) {
+                if (it.id != workoutId || !UploadQueue.mayRecord(it.uploads[connectorId], state)) {
                     it
                 } else {
                     it.copy(
