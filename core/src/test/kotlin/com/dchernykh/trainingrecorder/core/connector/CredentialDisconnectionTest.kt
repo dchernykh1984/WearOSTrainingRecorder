@@ -74,6 +74,23 @@ class CredentialDisconnectionTest {
     }
 
     @Test
+    fun disconnectIsOfferedForAnythingStoredThatIsNotDisconnectedAlready() {
+        val connected = mapOf(StravaProtocol.ACCESS_TOKEN to "strava-token", StravaProtocol.CLIENT_ID to "")
+        // The rider cleared the client id and secret; the phone kept nothing
+        // else, but the watch may still be uploading with a token it was given.
+        val clearedByHand = mapOf(StravaProtocol.CLIENT_ID to "", StravaProtocol.CLIENT_SECRET to "")
+
+        assertEquals(true, CredentialContract.canDisconnect(connected))
+        assertEquals(true, CredentialContract.canDisconnect(clearedByHand))
+        assertEquals(false, CredentialContract.canDisconnect(emptyMap()), "never set up: nothing to disconnect")
+        assertEquals(
+            false,
+            CredentialContract.canDisconnect(clearedByHand + (CredentialContract.DISCONNECTED_AT to pressed)),
+            "already disconnected",
+        )
+    }
+
+    @Test
     fun aTokenOutranksAMarkerLeftBehind() {
         val reconnected =
             mapOf(

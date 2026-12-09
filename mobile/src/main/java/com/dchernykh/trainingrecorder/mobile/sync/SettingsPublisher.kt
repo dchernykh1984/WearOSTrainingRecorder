@@ -5,10 +5,8 @@ import android.net.Uri
 import com.dchernykh.trainingrecorder.core.connector.CredentialContract
 import com.dchernykh.trainingrecorder.core.datalayer.SyncContract
 import com.dchernykh.trainingrecorder.core.datalayer.WatchSettings
-import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
-import kotlinx.coroutines.tasks.await
 
 /**
  * Publishes the settings to the watch.
@@ -31,21 +29,6 @@ class SettingsPublisher(
             }
         Wearable.getDataClient(context).putDataItem(request.asPutDataRequest().setUrgent())
     }
-
-    /**
-     * Whether the rider's watch app understands Disconnect. False on any
-     * failure: offering the button to a watch that would get it wrong is the
-     * thing this is here to avoid.
-     */
-    suspend fun watchUnderstandsDisconnect(): Boolean =
-        runCatching {
-            Wearable
-                .getCapabilityClient(context)
-                .getCapability(CredentialContract.DISCONNECT_CAPABILITY, CapabilityClient.FILTER_ALL)
-                .await()
-                .nodes
-                .isNotEmpty()
-        }.getOrDefault(false)
 
     /**
      * Sends the rider's own service credentials to the watch, so an upload can
