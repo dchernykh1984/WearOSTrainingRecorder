@@ -37,7 +37,12 @@ data class ConnectorSetup(
  *
  * Not itself a view model: it holds no scope and launches nothing. The calls
  * that reach the network suspend, and the view model runs them on its own scope.
+ *
+ * Wide because the Services screen is: one function for each thing it shows or
+ * does. Connecting and disconnecting are two ends of the same credentials, and
+ * splitting them apart would leave two classes writing one file.
  */
+@Suppress("TooManyFunctions")
 class ServiceConnections(
     private val store: PhoneSettingsStore,
     private val publisher: SettingsPublisher,
@@ -132,6 +137,31 @@ class ServiceConnections(
     fun statusFor(connectorId: String): Int? = _status.value?.takeIf { it.first == connectorId }?.second
 
     fun credentialsFor(connectorId: String): Map<String, String> = credentials.value[connectorId].orEmpty()
+
+    /**
+     * Forgets a service's tokens, here and on the watch.
+     *
+     * What the rider typed stays, so connecting again is one tap rather than a
+     * trip back to Strava's settings for the client secret. The watch hears of
+     * it as the service going missing from what is published, and stops waiting
+     * to upload to it.
+     */
+    suspend fun disconnect(connectorId: String) {
+        val typed =
+            connectors
+                .firstOrNull { it.id == connectorId }
+                ?.credentialFields
+                .orEmpty()
+                .map { it.key }
+        credentials.value = credentials.value + (connectorId to credentialsFor(connectorId).filterKeys { it in typed })
+        withContext(Dispatchers.IO) { runCatching { store.writeCredentials(credentials.value) } }
+        // A code field still standing would finish a sign-in, and so connect the
+        // service the rider has just disconnected.
+        if (connectorId == GarminProtocol.ID) _codeRequested.value = false
+        diagnostic.value = null
+        publish()
+        _status.value = connectorId to R.string.connect_disconnected
+    }
 
     /** Saved on the phone as it is typed, but never published until asked. */
     suspend fun updateCredential(

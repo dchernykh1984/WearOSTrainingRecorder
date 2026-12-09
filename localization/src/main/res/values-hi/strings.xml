@@ -147,6 +147,7 @@
     <string name="history_failed">अपलोड अस्वीकृत</string>
     <string name="history_attempts">प्रयास: %1$d</string>
     <string name="history_not_sent">कहीं नहीं भेजा</string>
+    <string name="history_skipped">नहीं भेजा गया: डिस्कनेक्ट</string>
     <string name="history_detail_started">शुरुआत</string>
     <string name="history_detail_duration">अवधि</string>
     <string name="history_detail_distance">दूरी</string>
@@ -196,6 +197,10 @@
     <string name="profile_rsc">कैडेंस और गति (दौड़)</string>
     <string name="connect_in_progress">कनेक्ट हो रहा है...</string>
     <string name="connect_done">कनेक्ट हो गया</string>
+    <string name="connect_disconnect">डिस्कनेक्ट करें</string>
+    <string name="connect_disconnect_question">%1$s डिस्कनेक्ट करें?</string>
+    <string name="connect_disconnect_explanation">इसका साइन-इन फ़ोन और घड़ी दोनों से हटा दिया जाता है। जो ट्रेनिंग इसे अभी तक नहीं मिली हैं, वे दोबारा कनेक्ट करने पर भी इसे नहीं भेजी जाएँगी। केवल उसके बाद रिकॉर्ड की गई ट्रेनिंग भेजी जाएँगी।</string>
+    <string name="connect_disconnected">डिस्कनेक्ट हो गया</string>
     <string name="connect_failed">कनेक्ट नहीं हो सका। विवरण जाँचें और फिर से प्रयास करें।</string>
     <string name="connect_no_callback">ब्राउज़र वापस नहीं आया। अगर फ़ोन इस ऐप को बैकग्राउंड में सीमित करता है, तो अनुमति दें और फिर कोशिश करें।</string>
     <string name="connect_needs_application">पहले अपने ऐप्लिकेशन का Client ID और Secret दर्ज करें।</string>

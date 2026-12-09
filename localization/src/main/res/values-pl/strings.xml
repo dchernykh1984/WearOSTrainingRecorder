@@ -154,6 +154,7 @@
     <string name="history_failed">Wysylka odrzucona</string>
     <string name="history_attempts">proby: %1$d</string>
     <string name="history_not_sent">Nigdzie nie wyslano</string>
+    <string name="history_skipped">Nie wyslano: rozlaczono</string>
     <string name="history_detail_started">Poczatek</string>
     <string name="history_detail_duration">Czas trwania</string>
     <string name="history_detail_distance">Dystans</string>
@@ -203,6 +204,10 @@
     <string name="profile_rsc">Kadencja i predkosc (bieg)</string>
     <string name="connect_in_progress">Laczenie...</string>
     <string name="connect_done">Polaczono</string>
+    <string name="connect_disconnect">Rozlacz</string>
+    <string name="connect_disconnect_question">Rozlaczyc %1$s?</string>
+    <string name="connect_disconnect_explanation">Logowanie zostanie usuniete z telefonu i zegarka. Treningi, ktorych usluga jeszcze nie otrzymala, nie zostana do niej wyslane nawet po ponownym polaczeniu. Wysylane beda tylko treningi nagrane pozniej.</string>
+    <string name="connect_disconnected">Rozlaczono</string>
     <string name="connect_failed">Nie udalo sie polaczyc. Sprawdz dane i sprobuj ponownie.</string>
     <string name="connect_no_callback">Przegladarka nie wrocila. Jesli telefon ogranicza te aplikacje w tle, zezwol i sprobuj ponownie.</string>
     <string name="connect_needs_application">Najpierw podaj Client ID i Secret swojej aplikacji.</string>

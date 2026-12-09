@@ -147,6 +147,7 @@
     <string name="history_failed">アップロード拒否</string>
     <string name="history_attempts">試行回数: %1$d</string>
     <string name="history_not_sent">未送信</string>
+    <string name="history_skipped">未送信：接続解除</string>
     <string name="history_detail_started">開始</string>
     <string name="history_detail_duration">時間</string>
     <string name="history_detail_distance">距離</string>
@@ -196,6 +197,10 @@
     <string name="profile_rsc">ピッチと速度（ランニング）</string>
     <string name="connect_in_progress">接続中...</string>
     <string name="connect_done">接続済み</string>
+    <string name="connect_disconnect">接続を解除</string>
+    <string name="connect_disconnect_question">%1$s の接続を解除しますか？</string>
+    <string name="connect_disconnect_explanation">サインイン情報が電話と時計から削除されます。まだ受け取っていないトレーニングは、再接続しても送信されません。送信されるのは、その後に記録したトレーニングだけです。</string>
+    <string name="connect_disconnected">接続を解除しました</string>
     <string name="connect_failed">接続できませんでした。入力内容を確認して再試行してください。</string>
     <string name="connect_no_callback">ブラウザーがアプリに戻りませんでした。端末がこのアプリのバックグラウンド動作を制限している場合は許可して再試行してください。</string>
     <string name="connect_needs_application">先にアプリケーションの Client ID と Secret を入力してください。</string>

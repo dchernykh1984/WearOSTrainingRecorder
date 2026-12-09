@@ -42,6 +42,7 @@ import com.dchernykh.trainingrecorder.wear.storage.TrackJournalStore
 import com.dchernykh.trainingrecorder.wear.storage.WorkoutRepository
 import com.dchernykh.trainingrecorder.wear.sync.SettingsStore
 import com.dchernykh.trainingrecorder.wear.sync.WorkoutPublisher
+import com.dchernykh.trainingrecorder.wear.sync.receiveCredentials
 import com.dchernykh.trainingrecorder.wear.upload.CredentialStore
 import com.dchernykh.trainingrecorder.wear.upload.UploadWorker
 import kotlinx.coroutines.CancellationException
@@ -330,7 +331,15 @@ class RecordingViewModel(
             journal.discardRecovered()
             return
         }
-        val saved = runCatching { repository.save("workout-${ride.startedAtEpochMs}", workout, CONNECTORS) }
+        val saved =
+            runCatching {
+                repository.save(
+                    "workout-${ride.startedAtEpochMs}",
+                    workout,
+                    CONNECTORS,
+                    CredentialStore(getApplication()).disconnected(),
+                )
+            }
         // Kept when the save failed: the journal is still the only copy, and the
         // next launch gets another chance at it.
         if (saved.isSuccess) {
@@ -355,15 +364,10 @@ class RecordingViewModel(
         viewModelScope.launch {
             SettingsStore.fetchExisting(getApplication())?.let { settings.write(it) }
             CredentialStore.fetchExisting(getApplication())?.let { payload ->
-                // The same reinstatement the listener does, for the case it
-                // never saw: a watch whose app was not installed when the rider
-                // reconnected hears about it here instead.
-                val reconnected =
-                    withContext(Dispatchers.IO) {
-                        CredentialStore(getApplication()).write(payload).also { changed ->
-                            if (changed.isNotEmpty()) WorkoutRepository(getApplication()).reinstate(changed)
-                        }
-                    }
+                // What the listener does, for the delivery it never saw: a watch
+                // whose app was not installed when the rider reconnected or
+                // disconnected a service hears about it here instead.
+                val reconnected = withContext(Dispatchers.IO) { receiveCredentials(getApplication(), payload) }
                 if (reconnected.isNotEmpty()) UploadWorker.schedule(getApplication())
             }
             // Segments too, and for the same reason: a watch installed after the
@@ -627,7 +631,15 @@ class RecordingViewModel(
         // the ride on disk but never queued, never published, and its journal
         // still in the way of the next one.
         withContext(Dispatchers.IO + NonCancellable) {
-            val saved = runCatching { repository.save("workout-$start", recorded(finished, start), CONNECTORS) }
+            val saved =
+                runCatching {
+                    repository.save(
+                        "workout-$start",
+                        recorded(finished, start),
+                        CONNECTORS,
+                        CredentialStore(getApplication()).disconnected(),
+                    )
+                }
             // The samples are the only copy of the ride until the file exists,
             // so they are kept if the write failed: the next FINISH still has a
             // ride to write, rather than saving an empty one on top of a lost

@@ -37,6 +37,7 @@ import com.dchernykh.trainingrecorder.core.config.ScreenConfiguration
 import com.dchernykh.trainingrecorder.core.config.isForked
 import com.dchernykh.trainingrecorder.core.config.levelOf
 import com.dchernykh.trainingrecorder.core.config.resolve
+import com.dchernykh.trainingrecorder.core.connector.CredentialContract
 import com.dchernykh.trainingrecorder.core.connector.GarminProtocol
 import com.dchernykh.trainingrecorder.core.sport.Discipline
 import com.dchernykh.trainingrecorder.core.sport.SportCatalogue
@@ -237,6 +238,8 @@ private fun ConnectionList(
                 values = connections.credentialsFor(connector.id),
                 onValueChanged = { key, value -> model.updateCredential(connector.id, key, value) },
                 onConnect = { model.connect(connector.id) },
+                connected = CredentialContract.isConnected(connections.credentialsFor(connector.id)),
+                onDisconnect = { model.disconnect(connector.id) },
                 status = connections.statusFor(connector.id),
                 diagnostic = connections.diagnosticFor(connector.id),
                 codeRequested = connector.id == GarminProtocol.ID && connections.codeRequested.value,

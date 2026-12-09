@@ -47,20 +47,28 @@ class WorkoutRepository(
 
     fun fileFor(workoutId: String): File = File(directory, "$workoutId.fit")
 
-    /** Writes the FIT file and records it, then trims to the retention budget. */
+    /**
+     * Writes the FIT file and records it, then trims to the retention budget.
+     *
+     * A ride is owed to every service except the ones the rider [disconnected]:
+     * recorded while Strava is turned off, it is not for Strava, and saying it
+     * is waiting for it is the complaint Disconnect exists to answer.
+     */
     fun save(
         workoutId: String,
         workout: RecordedWorkout,
         enabledConnectors: Set<String>,
+        disconnected: Set<String> = emptySet(),
     ): WorkoutSummary =
         synchronized(lock) {
-            saveLocked(workoutId, workout, enabledConnectors)
+            saveLocked(workoutId, workout, enabledConnectors, disconnected)
         }
 
     private fun saveLocked(
         workoutId: String,
         workout: RecordedWorkout,
         enabledConnectors: Set<String>,
+        disconnected: Set<String>,
     ): WorkoutSummary {
         val target = fileFor(workoutId)
         // Written beside the target and moved into place, so a watch that dies
@@ -83,7 +91,10 @@ class WorkoutRepository(
                 durationSeconds = workout.totalTimerSeconds.toLong(),
                 distanceMeters = workout.totalDistanceMeters,
                 fileSizeBytes = target.length(),
-                uploads = enabledConnectors.associateWith { UploadState.PENDING } + known?.uploads.orEmpty(),
+                uploads =
+                    enabledConnectors.associateWith {
+                        if (it in disconnected) UploadState.SKIPPED else UploadState.PENDING
+                    } + known?.uploads.orEmpty(),
                 uploadAttempts = known?.uploadAttempts.orEmpty(),
                 uploadAttemptedAt = known?.uploadAttemptedAt.orEmpty(),
                 uploadReasons = known?.uploadReasons.orEmpty(),
@@ -145,13 +156,25 @@ class WorkoutRepository(
      * back, and rewrites the index only when that is not zero - a reconnection
      * with nothing stuck is the common case and should not cost a write.
      */
-    fun reinstate(connectorIds: Set<String>): Int =
+    fun reinstate(connectorIds: Set<String>): Int = rewrite(connectorIds, UploadQueue::reinstate)
+
+    /**
+     * Takes rides off services the rider has just disconnected. The decision is
+     * [UploadQueue.abandon]'s; like [reinstate], this is the disk, and returns
+     * how many rides it changed.
+     */
+    fun abandon(connectorIds: Set<String>): Int = rewrite(connectorIds, UploadQueue::abandon)
+
+    private fun rewrite(
+        connectorIds: Set<String>,
+        change: (List<WorkoutSummary>, Set<String>) -> List<WorkoutSummary>,
+    ): Int =
         synchronized(lock) {
             if (connectorIds.isEmpty()) return@synchronized 0
             val index = loadIndex()
-            val reinstated = UploadQueue.reinstate(index, connectorIds)
-            val changed = reinstated.indices.count { reinstated[it] != index[it] }
-            if (changed > 0) writeIndex(reinstated)
+            val rewritten = change(index, connectorIds)
+            val changed = rewritten.indices.count { rewritten[it] != index[it] }
+            if (changed > 0) writeIndex(rewritten)
             changed
         }
 

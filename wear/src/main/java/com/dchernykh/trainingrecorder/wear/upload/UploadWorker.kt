@@ -68,6 +68,9 @@ class UploadWorker(
         updated: Map<String, String>,
     ) {
         val stored = credentials.read()
+        // Not for a service the rider disconnected while its token was being
+        // renewed: writing the renewal back would connect it again behind them.
+        if (!CredentialContract.isConnected(stored[connectorId].orEmpty())) return
         credentials.write(CredentialContract.encode(stored + (connectorId to updated)))
     }
 

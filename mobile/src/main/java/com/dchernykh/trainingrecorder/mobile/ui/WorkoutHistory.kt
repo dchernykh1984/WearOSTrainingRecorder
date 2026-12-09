@@ -116,14 +116,17 @@ private fun WorkoutRow(
 
 /**
  * One line for the whole upload state. Anything still pending outranks a
- * success, because that is the row the rider needs to notice.
+ * success, because that is the row the rider needs to notice. A service the
+ * rider disconnected says nothing here: the ride was not for it.
  */
-private fun uploadLabel(workout: WorkoutSummary): Int =
-    when {
-        workout.uploads.isEmpty() -> R.string.history_not_sent
-        workout.uploads.values.any { it == UploadState.PENDING } -> R.string.history_pending
-        workout.uploads.values.any { it == UploadState.FAILED } -> R.string.history_failed
+private fun uploadLabel(workout: WorkoutSummary): Int {
+    val states = workout.uploads.values.filterNot { it == UploadState.SKIPPED }
+    return when {
+        states.isEmpty() -> R.string.history_not_sent
+        states.any { it == UploadState.PENDING } -> R.string.history_pending
+        states.any { it == UploadState.FAILED } -> R.string.history_failed
         else -> R.string.history_uploaded
     }
+}
 
 private const val MILLIS_PER_SECOND = 1000L

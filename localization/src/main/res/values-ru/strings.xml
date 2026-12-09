@@ -154,6 +154,7 @@
     <string name="history_failed">Отправка отклонена</string>
     <string name="history_attempts">попыток: %1$d</string>
     <string name="history_not_sent">Никуда не отправлено</string>
+    <string name="history_skipped">Не отправлено: отключено</string>
     <string name="history_detail_started">Начало</string>
     <string name="history_detail_duration">Длительность</string>
     <string name="history_detail_distance">Дистанция</string>
@@ -203,6 +204,10 @@
     <string name="profile_rsc">Каденс и скорость (бег)</string>
     <string name="connect_in_progress">Подключение...</string>
     <string name="connect_done">Подключено</string>
+    <string name="connect_disconnect">Отключить</string>
+    <string name="connect_disconnect_question">Отключить %1$s?</string>
+    <string name="connect_disconnect_explanation">Вход будет удалён с телефона и часов. Тренировки, которые сервис ещё не получил, не будут ему отправлены, даже если подключить его снова. Отправятся только записанные после этого.</string>
+    <string name="connect_disconnected">Отключено</string>
     <string name="connect_failed">Не удалось подключиться. Проверьте данные и повторите.</string>
     <string name="connect_no_callback">Браузер не вернулся в приложение. Если телефон ограничивает работу приложения в фоне, снимите ограничение и повторите.</string>
     <string name="connect_needs_application">Сначала укажите Client ID и Secret вашего приложения.</string>

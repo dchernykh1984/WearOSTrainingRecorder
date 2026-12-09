@@ -189,7 +189,7 @@ class ConnectorRegistry(
     ): List<StorageConnector> =
         configured(credentials).filter {
             when (workout.uploads[it.id]) {
-                UploadState.UPLOADED, UploadState.FAILED -> false
+                UploadState.UPLOADED, UploadState.FAILED, UploadState.SKIPPED -> false
                 UploadState.PENDING, null -> true
             }
         }

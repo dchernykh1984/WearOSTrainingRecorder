@@ -210,6 +210,10 @@ class CompanionViewModel(
         viewModelScope.launch { connections.connect(connectorId) }
     }
 
+    fun disconnect(connectorId: String) {
+        viewModelScope.launch { connections.disconnect(connectorId) }
+    }
+
     fun submitGarminCode(code: String) {
         viewModelScope.launch { connections.submitCode(code) }
     }

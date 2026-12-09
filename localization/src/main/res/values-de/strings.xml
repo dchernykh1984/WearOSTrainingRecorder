@@ -154,6 +154,7 @@
     <string name="history_failed">Upload abgelehnt</string>
     <string name="history_attempts">Versuche: %1$d</string>
     <string name="history_not_sent">Nirgendwo gesendet</string>
+    <string name="history_skipped">Nicht gesendet: getrennt</string>
     <string name="history_detail_started">Start</string>
     <string name="history_detail_duration">Dauer</string>
     <string name="history_detail_distance">Distanz</string>
@@ -203,6 +204,10 @@
     <string name="profile_rsc">Schrittfrequenz und Tempo (Laufen)</string>
     <string name="connect_in_progress">Verbinden...</string>
     <string name="connect_done">Verbunden</string>
+    <string name="connect_disconnect">Trennen</string>
+    <string name="connect_disconnect_question">%1$s trennen?</string>
+    <string name="connect_disconnect_explanation">Die Anmeldung wird vom Telefon und von der Uhr entfernt. Trainings, die der Dienst noch nicht erhalten hat, werden ihm auch nach erneutem Verbinden nicht gesendet. Gesendet werden nur Trainings, die danach aufgezeichnet werden.</string>
+    <string name="connect_disconnected">Getrennt</string>
     <string name="connect_failed">Verbindung fehlgeschlagen. Daten prufen und erneut versuchen.</string>
     <string name="connect_no_callback">Der Browser ist nicht zuruckgekehrt. Wenn das Telefon diese App im Hintergrund einschrankt, erlauben Sie es und versuchen Sie es erneut.</string>
     <string name="connect_needs_application">Gib zuerst Client ID und Secret deiner Anwendung ein.</string>

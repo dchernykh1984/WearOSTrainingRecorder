@@ -165,6 +165,7 @@ private fun stateLabel(state: UploadState): Int =
         UploadState.PENDING -> R.string.history_pending
         UploadState.UPLOADED -> R.string.history_uploaded
         UploadState.FAILED -> R.string.history_failed
+        UploadState.SKIPPED -> R.string.history_skipped
     }
 
 /**

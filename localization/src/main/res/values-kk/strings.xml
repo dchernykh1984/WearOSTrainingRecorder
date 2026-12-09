@@ -154,6 +154,7 @@
     <string name="history_failed">Жіберу қабылданбады</string>
     <string name="history_attempts">әрекет саны: %1$d</string>
     <string name="history_not_sent">Ешқайда жіберілмеген</string>
+    <string name="history_skipped">Жіберілмеді: ажыратылған</string>
     <string name="history_detail_started">Басталуы</string>
     <string name="history_detail_duration">Ұзақтығы</string>
     <string name="history_detail_distance">Қашықтық</string>
@@ -203,6 +204,10 @@
     <string name="profile_rsc">Каденс және жылдамдық (жүгіру)</string>
     <string name="connect_in_progress">Қосылуда...</string>
     <string name="connect_done">Қосылды</string>
+    <string name="connect_disconnect">Ажырату</string>
+    <string name="connect_disconnect_question">%1$s ажыратылсын ба?</string>
+    <string name="connect_disconnect_explanation">Кіру деректері телефоннан да, сағаттан да жойылады. Қызмет әлі алмаған жаттығулар қайта қоссаңыз да оған жіберілмейді. Тек одан кейін жазылған жаттығулар жіберіледі.</string>
+    <string name="connect_disconnected">Ажыратылды</string>
     <string name="connect_failed">Қосылу мүмкін болмады. Деректерді тексеріп, қайталаңыз.</string>
     <string name="connect_no_callback">Браузер қолданбаға оралмады. Телефон қолданбаны фондық режимде шектесе, шектеуді алып тастап, қайталаңыз.</string>
     <string name="connect_needs_application">Алдымен қолданбаңыздың Client ID және Secret мәнін енгізіңіз.</string>

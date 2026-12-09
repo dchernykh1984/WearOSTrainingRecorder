@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -44,6 +47,8 @@ fun ConnectionSetup(
     values: Map<String, String>,
     onValueChanged: (String, String) -> Unit,
     onConnect: () -> Unit,
+    connected: Boolean = false,
+    onDisconnect: () -> Unit = {},
     status: Int? = null,
     diagnostic: String? = null,
     codeRequested: Boolean = false,
@@ -83,6 +88,7 @@ fun ConnectionSetup(
         ) {
             Text(stringResource(R.string.connect_action))
         }
+        if (connected) Disconnect(connectorId, onDisconnect)
         // Connecting Strava opens a browser and comes back minutes later, so the
         // screen has to say where it got to - silence reads as a dead button.
         if (status != null) {
@@ -155,6 +161,44 @@ private fun CredentialEntry(
             modifier = Modifier.padding(start = 8.dp),
         )
     }
+}
+
+/**
+ * Disconnecting, behind a question. It cannot be taken back the way it looks:
+ * connecting again sends only the rides recorded from then on, and a rider who
+ * tapped this by mistake would otherwise find out by missing a ride.
+ */
+@Composable
+private fun Disconnect(
+    connectorId: String,
+    onDisconnect: () -> Unit,
+) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = { asking = true },
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    ) {
+        Text(stringResource(R.string.connect_disconnect))
+    }
+    if (!asking) return
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        title = {
+            Text(stringResource(R.string.connect_disconnect_question, connectorId.replaceFirstChar { it.uppercase() }))
+        },
+        text = { Text(stringResource(R.string.connect_disconnect_explanation)) },
+        confirmButton = {
+            TextButton(onClick = {
+                asking = false
+                onDisconnect()
+            }) {
+                Text(stringResource(R.string.connect_disconnect))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
 }
 
 @Composable

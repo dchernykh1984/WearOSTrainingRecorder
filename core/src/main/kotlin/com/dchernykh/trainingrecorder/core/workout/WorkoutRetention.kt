@@ -7,6 +7,16 @@ enum class UploadState(
     PENDING("pending"),
     UPLOADED("uploaded"),
     FAILED("failed"),
+
+    /**
+     * Not sent, and no longer owed: the rider disconnected the service first.
+     *
+     * Kept apart from [PENDING] because the two promise opposite things. A
+     * pending ride goes the moment the service is connected; this one does
+     * not, so a rider who disconnected Strava because Garmin already forwards
+     * their rides there is not sent every one of them twice on reconnecting.
+     */
+    SKIPPED("skipped"),
     ;
 
     companion object {

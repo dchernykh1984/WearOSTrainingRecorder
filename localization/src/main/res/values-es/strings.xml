@@ -154,6 +154,7 @@
     <string name="history_failed">Envio rechazado</string>
     <string name="history_attempts">intentos: %1$d</string>
     <string name="history_not_sent">No enviado</string>
+    <string name="history_skipped">No enviado: desconectado</string>
     <string name="history_detail_started">Inicio</string>
     <string name="history_detail_duration">Duracion</string>
     <string name="history_detail_distance">Distancia</string>
@@ -203,6 +204,10 @@
     <string name="profile_rsc">Cadencia y velocidad (carrera)</string>
     <string name="connect_in_progress">Conectando...</string>
     <string name="connect_done">Conectado</string>
+    <string name="connect_disconnect">Desconectar</string>
+    <string name="connect_disconnect_question">Desconectar %1$s?</string>
+    <string name="connect_disconnect_explanation">Se elimina su inicio de sesion del telefono y del reloj. Los entrenamientos que aun no ha recibido no se le enviaran, aunque vuelvas a conectarlo. Solo se enviaran los grabados despues.</string>
+    <string name="connect_disconnected">Desconectado</string>
     <string name="connect_failed">No se pudo conectar. Revisa los datos e intentalo de nuevo.</string>
     <string name="connect_no_callback">El navegador no volvio. Si el telefono restringe esta app en segundo plano, permitelo e intentalo de nuevo.</string>
     <string name="connect_needs_application">Introduce primero el Client ID y el Secret de tu aplicacion.</string>

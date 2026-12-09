@@ -121,6 +121,34 @@ object UploadQueue {
             }
         }
 
+    /**
+     * Takes rides off services the rider has disconnected.
+     *
+     * Whatever a service has not taken becomes [UploadState.SKIPPED], including
+     * rides it was never offered: left pending they would say "waiting to
+     * upload" for a service nobody is waiting on, and go the moment it was
+     * reconnected. The attempts and reasons go too - they describe a connection
+     * that no longer exists, and the history would otherwise keep explaining a
+     * failure the rider has dealt with.
+     */
+    fun abandon(
+        workouts: List<WorkoutSummary>,
+        connectorIds: Set<String>,
+    ): List<WorkoutSummary> =
+        workouts.map { workout ->
+            val dropped = connectorIds.filter { workout.uploads[it] != UploadState.UPLOADED }.toSet()
+            if (dropped.isEmpty()) {
+                workout
+            } else {
+                workout.copy(
+                    uploads = workout.uploads + dropped.associateWith { UploadState.SKIPPED },
+                    uploadAttempts = workout.uploadAttempts - dropped,
+                    uploadAttemptedAt = workout.uploadAttemptedAt - dropped,
+                    uploadReasons = workout.uploadReasons - dropped,
+                )
+            }
+        }
+
     private fun ranOutOfAttempts(
         workout: WorkoutSummary,
         connectorId: String,
