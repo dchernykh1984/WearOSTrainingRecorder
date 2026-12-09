@@ -3,6 +3,9 @@ package com.dchernykh.trainingrecorder.wear.connector
 import com.dchernykh.trainingrecorder.core.connector.GarminProtocol
 import com.dchernykh.trainingrecorder.core.connector.UploadResult
 import com.dchernykh.trainingrecorder.core.connector.WorkoutUpload
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -139,6 +142,33 @@ class GarminCreditTest {
             ).upload(upload, credentials)
 
             assertEquals(emptyList<String>(), asked)
+        }
+
+    @Test
+    fun aWorkerStoppedWhileWaitingOnGarminStillCountsTheRideAsUploaded() =
+        runBlocking {
+            // WorkManager stops the worker - the watch lost its network, say -
+            // while the note waits for Garmin to finish. The ride is on Garmin
+            // already: counted as a failed attempt it would be sent again,
+            // refused as a duplicate, and never credited.
+            var counted: UploadResult? = null
+            val stopped = Job()
+            val worker =
+                launch(stopped) {
+                    val connector =
+                        GarminConnector(
+                            postRequest = { _, _, _ -> HttpUpload.Response(202, acceptedForLater, statusLocation) },
+                            getRequest = { _, _ -> HttpUpload.Response(202, "") },
+                            pause = {
+                                stopped.cancel()
+                                delay(it)
+                            },
+                        )
+                    counted = connector.upload(upload, credentials)
+                }
+            worker.join()
+
+            assertEquals(UploadResult.Success(), counted)
         }
 
     @Test
