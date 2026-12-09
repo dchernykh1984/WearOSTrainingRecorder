@@ -41,6 +41,36 @@ class WorkoutUpload(
         require(fileName.isNotBlank()) { "an upload needs a file name" }
         require(byteCount >= 0) { "byte count cannot be negative" }
     }
+
+    companion object {
+        /**
+         * Says what recorded the ride, on every service that has room for it.
+         *
+         * A service names the device from the manufacturer and product ids in
+         * the FIT file, but only through its own device database, which a
+         * project gets into by arranging a mapping with each service. Ours
+         * writes 255 - the FIT "development" manufacturer - because the
+         * alternative is borrowing some vendor's id and having the ride show up
+         * as a Garmin Edge it was not recorded on.
+         *
+         * So the ride's notes instead: Strava's description, sent with the
+         * upload, and Garmin's, set once the upload has made an activity. It is
+         * not the device line and does not pretend to be.
+         *
+         * The project is named once, by the link. Spelling it out as well -
+         * "Recorded with WearOSTrainingRecorder" above a URL ending in
+         * WearOSTrainingRecorder - said the same thing twice in notes a rider's
+         * followers have to read past.
+         *
+         * Not translated, deliberately. It is two words and a URL, it is read by
+         * whoever follows the rider rather than by the rider, and a credit that
+         * changes language with the watch's locale is a credit nobody can search
+         * for.
+         */
+        const val CREDIT =
+            "Recorded with\n" +
+                "https://github.com/dchernykh1984/WearOSTrainingRecorder"
+    }
 }
 
 /**
