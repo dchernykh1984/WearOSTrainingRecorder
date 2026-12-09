@@ -47,7 +47,7 @@ fun ConnectionSetup(
     values: Map<String, String>,
     onValueChanged: (String, String) -> Unit,
     onConnect: () -> Unit,
-    connected: Boolean = false,
+    offerDisconnect: Boolean = false,
     onDisconnect: () -> Unit = {},
     status: Int? = null,
     diagnostic: String? = null,
@@ -88,7 +88,7 @@ fun ConnectionSetup(
         ) {
             Text(stringResource(R.string.connect_action))
         }
-        if (connected) Disconnect(connectorId, onDisconnect)
+        if (offerDisconnect) Disconnect(connectorId, onDisconnect)
         // Connecting Strava opens a browser and comes back minutes later, so the
         // screen has to say where it got to - silence reads as a dead button.
         if (status != null) {

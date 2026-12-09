@@ -79,7 +79,16 @@ class ServiceConnections(
         // edit the rider made while it was happening.
         credentials.value = stored + credentials.value
         reportAutomaticSignIn()
+        _watchUnderstandsDisconnect.value = publisher.watchUnderstandsDisconnect()
     }
+
+    private val _watchUnderstandsDisconnect = mutableStateOf(false)
+
+    /**
+     * Asked again each time the app starts, so updating the watch app is all
+     * it takes for Disconnect to appear.
+     */
+    val watchUnderstandsDisconnect: State<Boolean> = _watchUnderstandsDisconnect
 
     /**
      * Says how the phone's own last Garmin sign-in went, if it made one.

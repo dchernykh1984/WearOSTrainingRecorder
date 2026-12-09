@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What this watch app understands, for a phone that has to know before it
+    offers something an older version would get wrong. Kept through resource
+    shrinking because the Wearable library looks it up by name.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@array/android_wear_capabilities">
+    <string-array name="android_wear_capabilities" translatable="false">
+        <!-- CredentialContract.DISCONNECT_CAPABILITY -->
+        <item>trainingrecorder_disconnect</item>
+    </string-array>
+</resources>
