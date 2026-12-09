@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.18.0](https://github.com/dchernykh1984/WearOSTrainingRecorder/compare/v0.17.1...v0.18.0) (2026-12-09)
+
+
+### Features
+
+* **mobile:** disconnect a service and stop waiting to upload rides to it ([7504962](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/75049623fd6c9f5eaa7bf8acd8a2b00f797a3135))
+
+
+### Bug Fixes
+
+* **core:** follow only a Garmin status path that names an upload ([573089b](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/573089bfea7e65f5a0d81dec5fdd15a7722675fe))
+* **i18n:** say what Disconnect leaves on the phone ([b7f38cc](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/b7f38ccfea345d7f63a0d357eb9c25a661e72c3e))
+* **mobile:** keep the backlog off a service reconnected while the watch was away ([c5a91eb](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/c5a91ebf7a3e46dd5fb723aba5fec435d0d1cb5c))
+* **mobile:** offer Disconnect only to a watch app that understands it ([177aac5](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/177aac596182a1780f21ec9f3f4a8eb4b577e584))
+* **mobile:** tell the watch a service was disconnected instead of letting it guess ([4f2d0f8](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/4f2d0f832cad70d7ae5e2c48f9e0d7917a920b92))
+* **wear:** apply a reconnection the watch heard late to queued and new rides ([97ecca3](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/97ecca3f151ddbf057fc24ea062c35a2188091b6))
+* **wear:** credit Garmin notes only after the upload's result is settled ([c71e78f](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/c71e78f6bd82f05f7474157d7b97f6be4a8bbf13))
+* **wear:** keep the start-up pull from overwriting a newer delivery ([03cc5e7](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/03cc5e747a63585fce91ca7212d1814c2e7e6d6c))
+* **wear:** keep tokens the watch renewed when the phone resends its older copy ([65b28d1](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/65b28d1ea98bae5b2bcb98d1074b1cc325a2717a))
+* **wear:** keep work already under way from undoing a disconnection ([d1381ee](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/d1381ee2546352d12daadec7f59999272aed0aa2))
+* **wear:** put the recorded-with credit in Garmin activity notes ([29b5cdf](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/29b5cdf70b4c05acc572174e0b8cb7eae52e9d7e))
+
 ## [0.17.1](https://github.com/dchernykh1984/WearOSTrainingRecorder/compare/v0.17.0...v0.17.1) (2026-10-27)
 
 
