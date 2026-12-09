@@ -69,13 +69,17 @@ class SettingsListener : WearableListenerService() {
  * Both ways they arrive come through here - the listener, and the pull a watch
  * makes when the app starts - so the two cannot drift apart. Returns the
  * services whose credentials changed.
+ *
+ * [fetchedAt] is the store's revision when a pulled payload was fetched; the
+ * pull is then dropped if a delivery has landed since, because that is newer.
  */
 fun receiveCredentials(
     context: Context,
     payload: String,
+    fetchedAt: Int? = null,
 ): Set<String> {
     val store = CredentialStore(context)
-    val changed = store.write(payload)
+    val changed = if (fetchedAt == null) store.write(payload) else store.writeUnlessChangedSince(fetchedAt, payload)
     val repository = WorkoutRepository(context)
     // Reconnecting is also the one moment that can undo a give-up: the rides a
     // service refused ten times refused them under credentials that have just

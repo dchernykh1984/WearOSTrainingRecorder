@@ -363,11 +363,13 @@ class RecordingViewModel(
     fun syncFromPhone() {
         viewModelScope.launch {
             SettingsStore.fetchExisting(getApplication())?.let { settings.write(it) }
+            val fetchedAt = withContext(Dispatchers.IO) { CredentialStore(getApplication()).revision() }
             CredentialStore.fetchExisting(getApplication())?.let { payload ->
                 // What the listener does, for the delivery it never saw: a watch
                 // whose app was not installed when the rider reconnected or
                 // disconnected a service hears about it here instead.
-                val reconnected = withContext(Dispatchers.IO) { receiveCredentials(getApplication(), payload) }
+                val reconnected =
+                    withContext(Dispatchers.IO) { receiveCredentials(getApplication(), payload, fetchedAt) }
                 if (reconnected.isNotEmpty()) UploadWorker.schedule(getApplication())
             }
             // Segments too, and for the same reason: a watch installed after the
