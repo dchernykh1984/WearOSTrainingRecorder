@@ -163,7 +163,10 @@ class WorkoutRepository(
      * [UploadQueue.abandon]'s; like [reinstate], this is the disk, and returns
      * how many rides it changed.
      */
-    fun abandon(connectorIds: Set<String>): Int = rewrite(connectorIds, UploadQueue::abandon)
+    fun abandon(
+        connectorIds: Set<String>,
+        recordedBefore: Long = Long.MAX_VALUE,
+    ): Int = rewrite(connectorIds) { index, ids -> UploadQueue.abandon(index, ids, recordedBefore) }
 
     private fun rewrite(
         connectorIds: Set<String>,

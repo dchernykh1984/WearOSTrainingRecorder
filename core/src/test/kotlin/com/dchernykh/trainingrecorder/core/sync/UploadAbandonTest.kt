@@ -21,10 +21,11 @@ class UploadAbandonTest {
     private fun ride(
         id: String,
         uploads: Map<String, UploadState>,
+        startedAt: Long = start,
     ) = WorkoutSummary(
         id = id,
         sportTypeId = "cycling_road",
-        startedAtEpochMs = start,
+        startedAtEpochMs = startedAt,
         durationSeconds = 5_412,
         distanceMeters = 41_380.0,
         fileSizeBytes = 213_000,
@@ -84,6 +85,19 @@ class UploadAbandonTest {
         assertTrue(UploadQueue.mayRecord(UploadState.SKIPPED, UploadState.UPLOADED), "taken is taken")
         assertTrue(UploadQueue.mayRecord(UploadState.PENDING, UploadState.FAILED), "anything else is as before")
         assertTrue(UploadQueue.mayRecord(null, UploadState.PENDING))
+    }
+
+    @Test
+    fun aReconnectedServiceIsOwedOnlyWhatWasRecordedAfterIt() {
+        // The watch was out of reach for the whole disconnection and only hears
+        // that Strava is connected again, as of 18:42 on the phone.
+        val reconnectedAt = start + 3 * 86_400_000L + 41_017
+        val lastWeek = ride("ride-1", mapOf("strava" to UploadState.PENDING))
+        val thisEvening = ride("ride-2", mapOf("strava" to UploadState.PENDING), startedAt = reconnectedAt + 1_312_480)
+
+        val abandoned = UploadQueue.abandon(listOf(lastWeek, thisEvening), setOf("strava"), reconnectedAt)
+
+        assertEquals(listOf(UploadState.SKIPPED, UploadState.PENDING), abandoned.map { it.uploads["strava"] })
     }
 
     @Test
