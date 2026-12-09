@@ -85,17 +85,13 @@ fun receiveCredentials(
     // service refused ten times refused them under credentials that have just
     // been replaced.
     repository.reinstate(changed)
-    // Every delivery, not only the one that brought the disconnection: it
-    // changes nothing once done, and a watch that died halfway through the
-    // first time finishes the job on the next. Told to the phone from here,
-    // because nothing else will: with no service left connected the upload
-    // worker finishes without publishing, and the history would go on saying
-    // these rides are waiting.
-    val stored = store.read()
-    val skipped =
-        repository.abandon(CredentialContract.disconnected(stored)) +
-            CredentialContract.owedFrom(stored).entries.sumOf { (id, from) -> repository.abandon(setOf(id), from) }
-    if (skipped > 0) WorkoutPublisher(context).publish(repository)
+    // Every delivery, not only the one that brought the change: it changes
+    // nothing once done, and a watch that died halfway through the first time
+    // finishes the job on the next. Told to the phone from here, because
+    // nothing else will: with no service left connected the upload worker
+    // finishes without publishing, and the history would go on saying these
+    // rides are waiting.
+    if (repository.followConnections(store.read()) > 0) WorkoutPublisher(context).publish(repository)
     return changed
 }
 

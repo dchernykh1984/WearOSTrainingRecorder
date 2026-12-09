@@ -101,6 +101,19 @@ class UploadAbandonTest {
     }
 
     @Test
+    fun anUploadAlreadyQueuedIsNoLongerOwedOnceAbandoned() {
+        // The pass built its queue while the ride was waiting; the phone's
+        // delivery took it off Strava a moment later. The worker asks again
+        // right before the upload, and this is the answer it gets.
+        val waiting = ride("ride-1", mapOf("strava" to UploadState.PENDING))
+        assertTrue(UploadQueue.isOwed(waiting, "strava"))
+
+        val abandoned = UploadQueue.abandon(listOf(waiting), setOf("strava")).single()
+
+        assertFalse(UploadQueue.isOwed(abandoned, "strava"))
+    }
+
+    @Test
     fun theOtherServiceCarriesOn() {
         val both = ride("ride-1", mapOf("strava" to UploadState.PENDING, "garmin" to UploadState.PENDING))
 

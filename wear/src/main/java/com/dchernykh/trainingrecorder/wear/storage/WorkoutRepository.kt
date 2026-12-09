@@ -50,25 +50,26 @@ class WorkoutRepository(
     /**
      * Writes the FIT file and records it, then trims to the retention budget.
      *
-     * A ride is owed to every service except the ones the rider [disconnected]:
-     * recorded while Strava is turned off, it is not for Strava, and saying it
-     * is waiting for it is the complaint Disconnect exists to answer.
+     * Owed to each service as the rider's [credentials] say, by the same rule a
+     * delivery from the phone applies: recorded while Strava is disconnected, a
+     * ride is not for Strava, and saying it is waiting for it is the complaint
+     * Disconnect exists to answer.
      */
     fun save(
         workoutId: String,
         workout: RecordedWorkout,
         enabledConnectors: Set<String>,
-        disconnected: Set<String> = emptySet(),
+        credentials: Map<String, Map<String, String>> = emptyMap(),
     ): WorkoutSummary =
         synchronized(lock) {
-            saveLocked(workoutId, workout, enabledConnectors, disconnected)
+            saveLocked(workoutId, workout, enabledConnectors, credentials)
         }
 
     private fun saveLocked(
         workoutId: String,
         workout: RecordedWorkout,
         enabledConnectors: Set<String>,
-        disconnected: Set<String>,
+        credentials: Map<String, Map<String, String>>,
     ): WorkoutSummary {
         val target = fileFor(workoutId)
         // Written beside the target and moved into place, so a watch that dies
@@ -83,7 +84,7 @@ class WorkoutRepository(
         // starting its upload state from scratch would send a ride Strava
         // already has, be refused as a duplicate, and record it as failed.
         val known = loadIndex().firstOrNull { it.id == workoutId }
-        val summary =
+        val recorded =
             WorkoutSummary(
                 id = workoutId,
                 sportTypeId = workout.sportTypeId,
@@ -91,14 +92,12 @@ class WorkoutRepository(
                 durationSeconds = workout.totalTimerSeconds.toLong(),
                 distanceMeters = workout.totalDistanceMeters,
                 fileSizeBytes = target.length(),
-                uploads =
-                    enabledConnectors.associateWith {
-                        if (it in disconnected) UploadState.SKIPPED else UploadState.PENDING
-                    } + known?.uploads.orEmpty(),
+                uploads = enabledConnectors.associateWith { UploadState.PENDING } + known?.uploads.orEmpty(),
                 uploadAttempts = known?.uploadAttempts.orEmpty(),
                 uploadAttemptedAt = known?.uploadAttemptedAt.orEmpty(),
                 uploadReasons = known?.uploadReasons.orEmpty(),
             )
+        val summary = UploadQueue.followConnections(listOf(recorded), credentials).single()
         // Replaced rather than appended, so saving the same id twice lands on
         // itself. A ride recovered from its journal is deliberately saved under
         // the id its interrupted run would have used, and a second row for it
@@ -156,26 +155,21 @@ class WorkoutRepository(
      * back, and rewrites the index only when that is not zero - a reconnection
      * with nothing stuck is the common case and should not cost a write.
      */
-    fun reinstate(connectorIds: Set<String>): Int = rewrite(connectorIds, UploadQueue::reinstate)
+    fun reinstate(connectorIds: Set<String>): Int =
+        if (connectorIds.isEmpty()) 0 else rewrite { UploadQueue.reinstate(it, connectorIds) }
 
     /**
-     * Takes rides off services the rider has just disconnected. The decision is
-     * [UploadQueue.abandon]'s; like [reinstate], this is the disk, and returns
-     * how many rides it changed.
+     * Brings every ride into line with the rider's connections. The decision is
+     * [UploadQueue.followConnections]'s; like [reinstate], this is the disk, and
+     * returns how many rides it changed.
      */
-    fun abandon(
-        connectorIds: Set<String>,
-        recordedBefore: Long = Long.MAX_VALUE,
-    ): Int = rewrite(connectorIds) { index, ids -> UploadQueue.abandon(index, ids, recordedBefore) }
+    fun followConnections(credentials: Map<String, Map<String, String>>): Int =
+        rewrite { UploadQueue.followConnections(it, credentials) }
 
-    private fun rewrite(
-        connectorIds: Set<String>,
-        change: (List<WorkoutSummary>, Set<String>) -> List<WorkoutSummary>,
-    ): Int =
+    private fun rewrite(change: (List<WorkoutSummary>) -> List<WorkoutSummary>): Int =
         synchronized(lock) {
-            if (connectorIds.isEmpty()) return@synchronized 0
             val index = loadIndex()
-            val rewritten = change(index, connectorIds)
+            val rewritten = change(index)
             val changed = rewritten.indices.count { rewritten[it] != index[it] }
             if (changed > 0) writeIndex(rewritten)
             changed

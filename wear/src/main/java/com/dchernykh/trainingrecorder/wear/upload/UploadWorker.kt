@@ -76,17 +76,18 @@ class UploadWorker(
             // would spin against a rider who simply has not connected a service.
             if (configured.isEmpty()) return@withContext Result.success()
 
-            // Read once and indexed: the index is a single file, and re-reading
-            // it per upload would be a file parse for every workout in the queue.
-            val workouts = repository.all().associateBy { it.id }
-            val due = UploadQueue.due(UploadQueue.from(workouts.values.toList(), configured, now()), now())
+            val due = UploadQueue.due(UploadQueue.from(repository.all(), configured, now()), now())
 
             due.forEach { pending ->
-                // Re-read per attempt: a refresh rotates Strava's token and
-                // writes it back, and a snapshot taken before the drain would
-                // send every later upload of the same pass a token that has
-                // already been spent.
-                attempt(pending, workouts[pending.workoutId], credentials.read())
+                // Re-read per attempt, the ride as well as the credentials. A
+                // refresh rotates Strava's token and writes it back, so a
+                // snapshot taken before the drain would send every later upload
+                // of the pass a token already spent. And a delivery from the
+                // phone may have taken the ride off a service since the pass
+                // began - a reconnection the watch heard late, say - which an
+                // upload from the snapshot would send anyway. Next to the upload
+                // itself, a read of the index costs nothing.
+                attempt(pending, repository.all().firstOrNull { it.id == pending.workoutId }, credentials.read())
             }
             // Anything the queue has given up on can now be reclaimed.
             repository.prune(configured)
@@ -118,10 +119,13 @@ class UploadWorker(
     ) {
         val connector = registry.byId(pending.connectorId)
         val file = repository.fileFor(pending.workoutId)
-        // The queue was built when the pass began. A service the rider has
-        // disconnected since is left alone rather than tried without a token,
-        // which would only write "waiting" back over the ride.
-        if (connector == null || workout == null || !connector.isConfigured(stored[connector.id].orEmpty())) return
+        if (connector == null || workout == null) return
+        // The queue was built when the pass began. A ride taken off the service
+        // since is not sent, and a service the rider has disconnected since is
+        // not tried without a token, which would only write "waiting" back over
+        // the ride.
+        val stillOwed = UploadQueue.isOwed(workout, connector.id)
+        if (!stillOwed || !connector.isConfigured(stored[connector.id].orEmpty())) return
         if (!file.exists()) {
             // The index outlives the file if a prune was interrupted. Recorded as
             // failed rather than skipped: left pending it would never give up,
