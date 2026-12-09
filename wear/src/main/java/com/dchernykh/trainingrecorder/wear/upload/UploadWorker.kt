@@ -10,7 +10,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.dchernykh.trainingrecorder.core.connector.ConnectorRegistry
-import com.dchernykh.trainingrecorder.core.connector.CredentialContract
 import com.dchernykh.trainingrecorder.core.connector.GarminProtocol
 import com.dchernykh.trainingrecorder.core.connector.StravaProtocol
 import com.dchernykh.trainingrecorder.core.connector.UploadResult
@@ -67,11 +66,7 @@ class UploadWorker(
         connectorId: String,
         updated: Map<String, String>,
     ) {
-        val stored = credentials.read()
-        // Not for a service the rider disconnected while its token was being
-        // renewed: writing the renewal back would connect it again behind them.
-        if (!CredentialContract.isConnected(stored[connectorId].orEmpty())) return
-        credentials.write(CredentialContract.encode(stored + (connectorId to updated)))
+        credentials.renew(connectorId, updated)
     }
 
     override suspend fun doWork(): Result =
@@ -123,7 +118,10 @@ class UploadWorker(
     ) {
         val connector = registry.byId(pending.connectorId)
         val file = repository.fileFor(pending.workoutId)
-        if (connector == null || workout == null) return
+        // The queue was built when the pass began. A service the rider has
+        // disconnected since is left alone rather than tried without a token,
+        // which would only write "waiting" back over the ride.
+        if (connector == null || workout == null || !connector.isConfigured(stored[connector.id].orEmpty())) return
         if (!file.exists()) {
             // The index outlives the file if a prune was interrupted. Recorded as
             // failed rather than skipped: left pending it would never give up,

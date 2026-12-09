@@ -93,11 +93,17 @@ class GarminReauthWorker(
         store.writeReauth(System.currentTimeMillis(), outcome, (result as? GarminAuthResult.Failed)?.reason)
         if (result is GarminAuthResult.Authorized) {
             val stored = store.readCredentials()
-            val merged = stored + (GarminProtocol.ID to (stored[GarminProtocol.ID].orEmpty() + result.tokens))
-            store.writeCredentials(merged)
-            // Only what the watch is allowed to see. The login and password are
-            // the whole reason this runs here rather than there.
-            SettingsPublisher(applicationContext).publishCredentials(CredentialContract.publishable(merged))
+            val garmin = stored[GarminProtocol.ID].orEmpty()
+            // Read again after the sign-in, which takes a while: a rider who
+            // pressed Disconnect meanwhile has taken the token away, and merging
+            // the new one in would connect Garmin again behind them.
+            if (CredentialContract.isConnected(garmin)) {
+                val merged = stored + (GarminProtocol.ID to (garmin + result.tokens))
+                store.writeCredentials(merged)
+                // Only what the watch is allowed to see. The login and password
+                // are the whole reason this runs here rather than there.
+                SettingsPublisher(applicationContext).publishCredentials(CredentialContract.publishable(merged))
+            }
         }
         // Never retried by WorkManager. Whether another attempt is worth making
         // is the interval's decision and nobody else's, and a retry chain would
