@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.2](https://github.com/dchernykh1984/WearOSTrainingRecorder/compare/v0.18.1...v0.18.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **mobile:** show Disconnect for every service set up on the phone ([50e88c5](https://github.com/dchernykh1984/WearOSTrainingRecorder/commit/50e88c542d99cf5bb469e00b67e26d3386ffd81e))
+
 ## [0.18.1](https://github.com/dchernykh1984/WearOSTrainingRecorder/compare/v0.18.0...v0.18.1) (2026-12-09)
 
 
