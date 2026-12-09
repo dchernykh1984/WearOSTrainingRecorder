@@ -21,9 +21,15 @@ import java.io.File
  * credentials must not travel with them.
  */
 class CredentialStore(
-    context: Context,
-    private val file: File = File(context.filesDir, "credentials.json"),
+    private val file: File,
 ) {
+    /**
+     * The app's own directory. A second constructor rather than a defaulted
+     * parameter, so the file-only form needs no Context and the locking below
+     * can be tested on a plain JVM.
+     */
+    constructor(context: Context) : this(File(context.filesDir, "credentials.json"))
+
     /**
      * Stores what the phone sent, and says which services it changed anything
      * for.
@@ -41,6 +47,23 @@ class CredentialStore(
         synchronized(LOCK) {
             writeLocked(payload)
         }
+
+    /** A stamp that moves with every write, for [writeUnlessChangedSince]. */
+    fun revision(): Int = synchronized(LOCK) { revision }
+
+    /**
+     * Writes a payload fetched a moment ago, unless anything has been written
+     * since [seen] was read.
+     *
+     * The pull at start-up fetches what the phone published and then writes
+     * it. A delivery the listener applied in between is newer - a Disconnect,
+     * say - and writing the fetched copy over it would undo it until the phone
+     * next published.
+     */
+    fun writeUnlessChangedSince(
+        seen: Int,
+        payload: String,
+    ): Set<String> = synchronized(LOCK) { if (seen == revision) writeLocked(payload) else emptySet() }
 
     /**
      * Writes back a token the watch renewed by itself, unless the rider has
@@ -67,6 +90,7 @@ class CredentialStore(
         val incoming = CredentialContract.decode(payload) ?: return emptySet()
         val previous = read()
         val changed = incoming.filter { (connectorId, fields) -> previous[connectorId] != fields }.keys
+        revision++
         val temporary = File(file.parentFile, file.name + ".part")
         temporary.writeText(payload)
         // Narrowed before it is moved into place, so the file is never briefly
@@ -94,6 +118,9 @@ class CredentialStore(
          * recording screen each make their own over the same file.
          */
         private val LOCK = Any()
+
+        /** Guarded by [LOCK], and shared for the same reason. */
+        private var revision = 0
 
         /**
          * Pulls whatever the phone last published.
