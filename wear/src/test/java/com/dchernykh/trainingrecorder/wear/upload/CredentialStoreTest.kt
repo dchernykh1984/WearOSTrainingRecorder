@@ -73,6 +73,36 @@ class CredentialStoreTest {
     }
 
     @Test
+    fun aTokenTheWatchRenewedOutlivesThePhoneSendingItsOldOneAgain() {
+        // The phone never hears of the renewal, and sends its stale copy on
+        // every app start and every save of any credential.
+        val store = store()
+        store.write(payload(connected))
+        val renewed =
+            connected + (StravaProtocol.ACCESS_TOKEN to "renewed") + (StravaProtocol.REFRESH_TOKEN to "rotated")
+        store.renew(StravaProtocol.ID, renewed)
+
+        val changed = store.write(payload(connected))
+
+        assertEquals(renewed, store.read()[StravaProtocol.ID])
+        assertEquals("nothing new, so no ride gets ten more attempts", emptySet<String>(), changed)
+    }
+
+    @Test
+    fun somethingNewFromThePhoneStillReplacesIt() {
+        val store = store()
+        store.write(payload(connected))
+        store.renew(StravaProtocol.ID, connected + (StravaProtocol.ACCESS_TOKEN to "renewed"))
+        // The rider connected Strava again on the phone.
+        val reconnected = connected + (StravaProtocol.ACCESS_TOKEN to "from-a-new-sign-in")
+
+        val changed = store.write(payload(reconnected))
+
+        assertEquals(reconnected, store.read()[StravaProtocol.ID])
+        assertEquals(setOf(StravaProtocol.ID), changed)
+    }
+
+    @Test
     fun aPullNothingOvertookIsWritten() {
         val store = store()
         val fetchedAt = store.revision()

@@ -31,6 +31,17 @@ class CredentialStore(
     constructor(context: Context) : this(File(context.filesDir, "credentials.json"))
 
     /**
+     * What the phone sent last time, kept beside what the watch uses.
+     *
+     * The two part as soon as the watch renews a token itself. The phone never
+     * hears of that, so its copy goes stale, and it sends the copy again on
+     * every app start and every save of any credential at all. Written over
+     * what the watch holds, it would put back the token the watch had just
+     * replaced - and Garmin hands out a new refresh token with every renewal.
+     */
+    private val sent = File(file.parentFile, file.nameWithoutExtension + "-phone.json")
+
+    /**
      * Stores what the phone sent, and says which services it changed anything
      * for.
      *
@@ -45,7 +56,7 @@ class CredentialStore(
      */
     fun write(payload: String): Set<String> =
         synchronized(LOCK) {
-            writeLocked(payload)
+            receiveLocked(payload)
         }
 
     /** A stamp that moves with every write, for [writeUnlessChangedSince]. */
@@ -63,7 +74,7 @@ class CredentialStore(
     fun writeUnlessChangedSince(
         seen: Int,
         payload: String,
-    ): Set<String> = synchronized(LOCK) { if (seen == revision) writeLocked(payload) else emptySet() }
+    ): Set<String> = synchronized(LOCK) { if (seen == revision) receiveLocked(payload) else emptySet() }
 
     /**
      * Writes back a token the watch renewed by itself, unless the rider has
@@ -80,34 +91,55 @@ class CredentialStore(
     ) = synchronized(LOCK) {
         val stored = read()
         if (CredentialContract.isConnected(stored[connectorId].orEmpty())) {
-            writeLocked(CredentialContract.encode(stored + (connectorId to fields)))
+            place(file, CredentialContract.encode(stored + (connectorId to fields)))
+            revision++
         }
     }
 
-    private fun writeLocked(payload: String): Set<String> {
+    private fun receiveLocked(payload: String): Set<String> {
         // Parsed before it replaces anything: a payload we cannot read would
         // otherwise wipe working credentials and leave every upload stuck.
         val incoming = CredentialContract.decode(payload) ?: return emptySet()
-        val previous = read()
-        val changed = incoming.filter { (connectorId, fields) -> previous[connectorId] != fields }.keys
+        val lastSent = if (sent.exists()) CredentialContract.decode(sent.readText()) else null
+        val current = read()
+        // A service whose part is what the phone sent last time has nothing new
+        // to say, and what the watch holds for it is newer, renewed or not.
+        val kept =
+            incoming.mapValues { (connectorId, fields) ->
+                if (lastSent?.get(connectorId) == fields) current[connectorId] ?: fields else fields
+            }
+        place(sent, payload)
+        place(file, CredentialContract.encode(kept))
         revision++
-        val temporary = File(file.parentFile, file.name + ".part")
-        temporary.writeText(payload)
+        // Measured against the phone's last word rather than the watch's own
+        // renewals, so sending the same thing again is not a change - each app
+        // start would otherwise hand rides that ran out of attempts ten more.
+        val before = lastSent ?: current
+        return incoming.filter { (connectorId, fields) -> before[connectorId] != fields }.keys
+    }
+
+    private fun place(
+        target: File,
+        text: String,
+    ) {
+        val temporary = File(target.parentFile, target.name + ".part")
+        temporary.writeText(text)
         // Narrowed before it is moved into place, so the file is never briefly
         // world-readable under its final name.
         temporary.setReadable(false, false)
         temporary.setReadable(true, true)
-        temporary.renameTo(file)
-        return changed
+        temporary.renameTo(target)
     }
 
     /** Per connector id, the credential map that connector expects. */
     fun read(): Map<String, Map<String, String>> =
         if (file.exists()) CredentialContract.decode(file.readText()).orEmpty() else emptyMap()
 
-    fun clear() {
-        file.delete()
-    }
+    fun clear() =
+        synchronized(LOCK) {
+            file.delete()
+            sent.delete()
+        }
 
     companion object {
         /**
