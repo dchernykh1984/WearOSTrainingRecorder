@@ -48,8 +48,10 @@ class SettingsPublisher(
     }
 
     /**
-     * Withdraws them again. Disconnecting a service on the phone has to reach
-     * the watch, or it keeps uploading with a token the rider revoked.
+     * Withdraws everything from the watch at once. Disconnecting one service is
+     * not this: it is published as disconnected, which tells the watch that
+     * service's rides are not owed, where a missing item only says nothing is
+     * known.
      */
     fun clearCredentials() {
         Wearable.getDataClient(context).deleteDataItems(

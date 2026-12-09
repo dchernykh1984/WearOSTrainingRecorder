@@ -34,10 +34,11 @@ object CredentialContract {
      * device is a second device it can be taken from - which is the whole
      * reason the sign-in happens on the phone.
      *
-     * Only connected services are sent at all. One the rider disconnected, or
-     * a Strava application whose authorization never finished, has nothing the
-     * watch can upload with - and the watch reads a service that had a token
-     * going missing from here as the rider disconnecting it.
+     * A service the rider disconnected is sent as [DISCONNECTED_AT] and nothing
+     * else - its tokens are gone, and what the rider typed stays here. One that
+     * is neither connected nor disconnected, such as a Strava application whose
+     * authorization never finished, is not sent at all: the watch can do
+     * nothing with it.
      *
      * Here, in one place, because the phone now publishes from two: the rider
      * pressing Connect, and the worker that signs in again on its own when a
@@ -45,13 +46,16 @@ object CredentialContract {
      * added to one of them and leaks from the other.
      */
     fun publishable(credentials: Map<String, Map<String, String>>): Map<String, Map<String, String>> =
-        credentials.filterValues(::isConnected).mapValues { (connectorId, fields) ->
-            if (connectorId == GarminProtocol.ID) {
-                fields - GarminProtocol.LOGIN - GarminProtocol.PASSWORD
-            } else {
-                fields
-            }
-        }
+        credentials
+            .mapValues { (connectorId, fields) ->
+                when {
+                    isConnected(fields) && connectorId == GarminProtocol.ID ->
+                        fields - GarminProtocol.LOGIN - GarminProtocol.PASSWORD
+                    isConnected(fields) -> fields
+                    isDisconnected(fields) -> mapOf(DISCONNECTED_AT to fields.getValue(DISCONNECTED_AT))
+                    else -> emptyMap()
+                }
+            }.filterValues { it.isNotEmpty() }
 
     /**
      * Whether a service has a token to upload with. Both keep it under the same
@@ -59,44 +63,23 @@ object CredentialContract {
      */
     fun isConnected(fields: Map<String, String>): Boolean = !fields[StravaProtocol.ACCESS_TOKEN].isNullOrBlank()
 
-    /** What the watch keeps of a delivery, and what the delivery changed. */
-    data class Receipt(
-        val kept: Map<String, Map<String, String>>,
-        /** Services whose credentials are new or different. */
-        val changed: Set<String>,
-        /** Services that had a token and have just lost it. */
-        val disconnected: Set<String>,
-    )
-
     /**
-     * What the watch keeps when the phone sends [incoming] on top of [previous].
+     * When the rider pressed Disconnect, kept until they connect again.
      *
-     * A disconnected service is remembered as an entry with nothing in it
-     * rather than forgotten. The difference matters for every ride recorded
-     * afterwards: a service the rider never set up is owed those rides the day
-     * they do, one they disconnected is not, and with the entry gone the two
-     * would look exactly alike.
+     * Said outright rather than left for the watch to work out from a service
+     * going missing. Missing also describes a Garmin login typed but never
+     * signed in, credentials an older version stored, and a new phone that has
+     * not connected everything yet - and each of those has rides waiting that
+     * are owed the day the service is connected, which a disconnected one's
+     * are not.
      */
-    fun receive(
-        previous: Map<String, Map<String, String>>,
-        incoming: Map<String, Map<String, String>>,
-    ): Receipt {
-        val disconnected =
-            previous.filter { (id, fields) -> isConnected(fields) && !isConnected(incoming[id].orEmpty()) }.keys
-        val remembered =
-            previous
-                .filterKeys { it !in incoming }
-                .filter { (id, fields) -> id in disconnected || fields.isEmpty() }
-                .mapValues { emptyMap<String, String>() }
-        return Receipt(
-            kept = incoming + remembered,
-            changed = incoming.filter { (id, fields) -> previous[id] != fields }.keys,
-            disconnected = disconnected,
-        )
-    }
+    const val DISCONNECTED_AT = "disconnected_at"
 
-    /** The services the rider disconnected, as [receive] remembers them. */
-    fun disconnected(kept: Map<String, Map<String, String>>): Set<String> = kept.filterValues { !isConnected(it) }.keys
+    fun isDisconnected(fields: Map<String, String>): Boolean = !isConnected(fields) && DISCONNECTED_AT in fields
+
+    /** The services the rider has disconnected, whose rides are not for them. */
+    fun disconnected(credentials: Map<String, Map<String, String>>): Set<String> =
+        credentials.filterValues(::isDisconnected).keys
 
     fun encode(credentials: Map<String, Map<String, String>>): String =
         buildJsonObject {

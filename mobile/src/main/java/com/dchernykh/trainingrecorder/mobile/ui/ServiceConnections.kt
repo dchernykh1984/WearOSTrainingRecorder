@@ -142,9 +142,8 @@ class ServiceConnections(
      * Forgets a service's tokens, here and on the watch.
      *
      * What the rider typed stays, so connecting again is one tap rather than a
-     * trip back to Strava's settings for the client secret. The watch hears of
-     * it as the service going missing from what is published, and stops waiting
-     * to upload to it.
+     * trip back to Strava's settings for the client secret. The watch is told
+     * the service was disconnected, and stops waiting to upload to it.
      */
     suspend fun disconnect(connectorId: String) {
         val typed =
@@ -153,7 +152,10 @@ class ServiceConnections(
                 ?.credentialFields
                 .orEmpty()
                 .map { it.key }
-        credentials.value = credentials.value + (connectorId to credentialsFor(connectorId).filterKeys { it in typed })
+        val kept =
+            credentialsFor(connectorId).filterKeys { it in typed } +
+                (CredentialContract.DISCONNECTED_AT to System.currentTimeMillis().toString())
+        credentials.value = credentials.value + (connectorId to kept)
         withContext(Dispatchers.IO) { runCatching { store.writeCredentials(credentials.value) } }
         // A code field still standing would finish a sign-in, and so connect the
         // service the rider has just disconnected.
@@ -274,7 +276,11 @@ class ServiceConnections(
         connectorId: String,
         tokens: Map<String, String>,
     ) {
-        tokens.forEach { (key, value) -> updateCredential(connectorId, key, value) }
+        // Connecting ends a disconnection, which would otherwise go on telling
+        // the watch that this service's rides are not for it.
+        val fields = credentialsFor(connectorId) - CredentialContract.DISCONNECTED_AT + tokens
+        credentials.value = credentials.value + (connectorId to fields)
+        withContext(Dispatchers.IO) { runCatching { store.writeCredentials(credentials.value) } }
         // The rider has just signed in by hand, which answers whatever the
         // automatic attempt was stuck on. Leaving its verdict on disk would
         // keep telling them to do what they have now done, and would keep the

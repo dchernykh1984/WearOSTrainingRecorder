@@ -107,8 +107,8 @@ class CredentialContractTest {
     @Test
     fun aServiceWithNothingToUploadWithIsNotSentAtAll() {
         // A Strava application typed in but never authorized, and a Garmin
-        // account the rider disconnected: the watch can do nothing with either,
-        // and reads a service that had a token going missing as a disconnection.
+        // login typed but never signed in: the watch can do nothing with
+        // either, and neither was disconnected.
         val stored =
             mapOf(
                 StravaProtocol.ID to mapOf(StravaProtocol.CLIENT_ID to "1234", StravaProtocol.CLIENT_SECRET to "shh"),
