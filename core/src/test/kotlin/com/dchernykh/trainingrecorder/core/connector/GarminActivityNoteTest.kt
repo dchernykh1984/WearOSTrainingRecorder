@@ -71,6 +71,8 @@ class GarminActivityNoteTest {
                 "https://someone@connectapi.garmin.com/activity-service/activity/status/1/abc",
                 "https://connectapi.garmin.com.evil.example/activity-service/activity/status/1/abc",
                 "https://connectapi.garmin.com/activity-service/activity/status/../../../userprofile-service/x",
+                "https://connectapi.garmin.com/activity-service/activity/status/" +
+                    "%2e%2e/%2e%2e/%2e%2e/userprofile-service/x",
                 "https://connectapi.garmin.com/activity-service/activity/status/1/abc?next=https://evil.example",
                 "https://connectapi.garmin.com/activity-service/activity/status/",
                 "https://connectapi.garmin.com/activity-service/activity/12129115726",

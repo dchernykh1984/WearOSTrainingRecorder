@@ -51,15 +51,14 @@ object GarminProtocol {
      * sends with a 202.
      *
      * Null for anything that is not that resource on Garmin's API host,
-     * because whatever this returns is sent the rider's token.
+     * because whatever this returns is sent the rider's token. The path is
+     * matched whole rather than by its prefix: an escaped `%2e%2e` survives
+     * normalising and is resolved only by the HTTP stack, after the check.
      */
     fun uploadStatusUrl(location: String?): String? {
-        val url =
-            location?.let { runCatching { URI("https://$API_HOST/").resolve(it).normalize() }.getOrNull() }
-                ?: return null
+        val url = location?.let { runCatching { URI("https://$API_HOST/").resolve(it) }.getOrNull() } ?: return null
         val onGarmin = url.scheme == "https" && url.rawAuthority == API_HOST
-        val path = url.rawPath.orEmpty()
-        val isStatus = path.startsWith(STATUS_PATH) && path.length > STATUS_PATH.length
+        val isStatus = STATUS_PATH.matches(url.rawPath.orEmpty())
         return url.toString().takeIf { onGarmin && isStatus && url.rawQuery == null && url.rawFragment == null }
     }
 
@@ -96,7 +95,9 @@ object GarminProtocol {
 
     private const val API_HOST = "connectapi.garmin.com"
     private const val ACTIVITY_PATH = "/activity-service/activity/"
-    private const val STATUS_PATH = "/activity-service/activity/status/"
+
+    /** The upload's creation time in milliseconds, then its id in hex. */
+    private val STATUS_PATH = Regex("/activity-service/activity/status/[0-9]+/[0-9a-fA-F-]+")
 
     /**
      * The credential keys, named once so both ends cannot drift apart - the

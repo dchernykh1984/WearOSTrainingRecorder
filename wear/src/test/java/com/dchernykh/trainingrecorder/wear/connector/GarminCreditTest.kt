@@ -100,14 +100,20 @@ class GarminCreditTest {
     fun aDuplicateIsNeverCredited() =
         runBlocking {
             // Garmin names the activity it already holds. Nothing says this
-            // upload made it, so its notes are not this app's to write.
+            // upload made it, so its notes are not this app's to write - not
+            // even if the refusal pointed somewhere that would name one.
             val duplicate =
                 """{"detailedImportResult": {"successes": [], "failures": [{"internalId": 12129115726,
                 "messages": [{"code": 202, "content": "Duplicate Activity."}]}]}}"""
 
-            val result = connector(HttpUpload.Response(409, duplicate)).upload(upload, credentials)
+            val result =
+                connector(
+                    HttpUpload.Response(409, duplicate, statusLocation),
+                    listOf(HttpUpload.Response(201, "", activity)),
+                ).upload(upload, credentials)
 
             assertTrue(result is UploadResult.Success)
+            assertEquals(emptyList<String>(), asked)
             assertEquals(emptyList<Pair<String, String>>(), noted)
         }
 
