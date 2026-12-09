@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Resources nothing in the code refers to, which resource shrinking would
+    otherwise drop from the release build. The capability list is read by name
+    by the Wearable library, from outside the app: shrunk away, the phone
+    never learns this watch understands Disconnect and never offers it.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@array/android_wear_capabilities" />
