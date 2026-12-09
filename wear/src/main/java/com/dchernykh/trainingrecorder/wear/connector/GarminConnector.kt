@@ -60,40 +60,64 @@ class GarminConnector(
     override suspend fun upload(
         upload: WorkoutUpload,
         credentials: Map<String, String>,
-    ): UploadResult =
-        withContext(Dispatchers.IO) {
-            var refreshDiagnostic: String? = null
-            val current = refreshed(credentials) { refreshDiagnostic = it }
-            val first =
-                runCatching { send(upload, current) }.getOrElse {
-                    return@withContext UploadResult
-                        .Retryable(
-                            ServiceDiagnostics.network(it),
-                        ).withDiagnostic(refreshDiagnostic)
-                } ?: return@withContext UploadResult.Retryable("not signed in yet").withDiagnostic(refreshDiagnostic)
-            // A rejection is the other way a token can be spent. The expiry says
-            // when it should have run out, but a watch whose clock drifted, or a
-            // session Garmin invalidated early, says nothing until it refuses -
-            // and without this the queue would retry against a dead token until
-            // it gave up and marked a perfectly good ride permanently failed.
-            if (first.statusCode != UNAUTHORIZED) return@withContext classify(first).withDiagnostic(refreshDiagnostic)
-            val renewed =
-                forceRefresh(current) { refreshDiagnostic = it }
-                    ?: return@withContext classify(first).withDiagnostic(refreshDiagnostic)
-            val second =
-                runCatching { send(upload, renewed) }.getOrElse {
-                    return@withContext UploadResult
-                        .Retryable(
-                            ServiceDiagnostics.network(it),
-                        ).withDiagnostic(refreshDiagnostic)
-                } ?: return@withContext UploadResult.Retryable("not signed in yet")
-            classify(second).withDiagnostic(refreshDiagnostic)
-        }
+    ): UploadResult {
+        var made: Pair<HttpUpload.Response, Map<String, String>>? = null
+        val result = withContext(Dispatchers.IO) { send(upload, credentials) { made = it } }
+        // Only once the result is settled, and outside the block above: a
+        // worker stopped while this waits on Garmin would otherwise end that
+        // block with the cancellation, whatever it returned - and the ride
+        // already on Garmin would be counted as a failed attempt, sent again,
+        // refused as a duplicate and never credited.
+        made?.let { (response, headers) -> credit(response, headers) }
+        return result
+    }
 
-    /** The complete response, or null when there is no token to send. */
-    private suspend fun send(
+    /**
+     * The upload, with one more try after a refused token. [onMade] hears of
+     * the response that created an activity, for the credit.
+     *
+     * Each early return is a different answer for the queue, which is why
+     * there are so many of them.
+     */
+    @Suppress("ReturnCount")
+    private fun send(
         upload: WorkoutUpload,
         credentials: Map<String, String>,
+        onMade: (Pair<HttpUpload.Response, Map<String, String>>) -> Unit,
+    ): UploadResult {
+        var refreshDiagnostic: String? = null
+        val current = refreshed(credentials) { refreshDiagnostic = it }
+        val first =
+            runCatching { post(upload, current, onMade) }.getOrElse {
+                return UploadResult
+                    .Retryable(
+                        ServiceDiagnostics.network(it),
+                    ).withDiagnostic(refreshDiagnostic)
+            } ?: return UploadResult.Retryable("not signed in yet").withDiagnostic(refreshDiagnostic)
+        // A rejection is the other way a token can be spent. The expiry says
+        // when it should have run out, but a watch whose clock drifted, or a
+        // session Garmin invalidated early, says nothing until it refuses -
+        // and without this the queue would retry against a dead token until
+        // it gave up and marked a perfectly good ride permanently failed.
+        if (first.statusCode != UNAUTHORIZED) return classify(first).withDiagnostic(refreshDiagnostic)
+        val renewed =
+            forceRefresh(current) { refreshDiagnostic = it }
+                ?: return classify(first).withDiagnostic(refreshDiagnostic)
+        val second =
+            runCatching { post(upload, renewed, onMade) }.getOrElse {
+                return UploadResult
+                    .Retryable(
+                        ServiceDiagnostics.network(it),
+                    ).withDiagnostic(refreshDiagnostic)
+            } ?: return UploadResult.Retryable("not signed in yet")
+        return classify(second).withDiagnostic(refreshDiagnostic)
+    }
+
+    /** The complete response, or null when there is no token to send. */
+    private fun post(
+        upload: WorkoutUpload,
+        credentials: Map<String, String>,
+        onMade: (Pair<HttpUpload.Response, Map<String, String>>) -> Unit,
     ): HttpUpload.Response? {
         val token = credentials[GarminProtocol.ACCESS_TOKEN].orEmpty()
         if (token.isBlank()) return null
@@ -106,7 +130,7 @@ class GarminConnector(
             )
         // Not after a 409: that is Garmin saying it holds this file already,
         // and the activity it holds is not one this upload made.
-        if (response.statusCode in 200..299) credit(response, headers)
+        if (response.statusCode in 200..299) onMade(response to headers)
         return response
     }
 
@@ -115,19 +139,23 @@ class GarminConnector(
      *
      * Best effort, and never at the ride's expense. The ride is on Garmin by
      * now, and a failure escaping from here would be recorded as a failed
-     * upload - which the queue answers by uploading it again.
+     * upload - which the queue answers by uploading it again. That includes
+     * the worker being stopped while this waits: the cancellation ends the
+     * credit and nothing else.
      */
     private suspend fun credit(
         uploaded: HttpUpload.Response,
         headers: Map<String, String>,
     ) {
         runCatching {
-            val activityId = activityOf(uploaded, headers) ?: return
-            putRequest(
-                GarminProtocol.activityUrl(activityId),
-                GarminProtocol.descriptionRequest(activityId, WorkoutUpload.CREDIT),
-                headers,
-            )
+            withContext(Dispatchers.IO) {
+                val activityId = activityOf(uploaded, headers) ?: return@withContext
+                putRequest(
+                    GarminProtocol.activityUrl(activityId),
+                    GarminProtocol.descriptionRequest(activityId, WorkoutUpload.CREDIT),
+                    headers,
+                )
+            }
         }
     }
 
