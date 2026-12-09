@@ -57,6 +57,23 @@ class CredentialDisconnectionTest {
     }
 
     @Test
+    fun aReconnectionSaysWhenSoTheWatchCanTellWithoutTheDisconnection() {
+        val reconnectedAt = 1_782_259_241_017L
+        val stored =
+            mapOf(
+                StravaProtocol.ID to
+                    mapOf(
+                        StravaProtocol.ACCESS_TOKEN to "strava-token",
+                        CredentialContract.OWED_FROM to reconnectedAt.toString(),
+                    ),
+                GarminProtocol.ID to mapOf(CredentialContract.DISCONNECTED_AT to pressed),
+            )
+
+        assertEquals(stored.getValue(StravaProtocol.ID), CredentialContract.publishable(stored)[StravaProtocol.ID])
+        assertEquals(mapOf(StravaProtocol.ID to reconnectedAt), CredentialContract.owedFrom(stored))
+    }
+
+    @Test
     fun aTokenOutranksAMarkerLeftBehind() {
         val reconnected =
             mapOf(

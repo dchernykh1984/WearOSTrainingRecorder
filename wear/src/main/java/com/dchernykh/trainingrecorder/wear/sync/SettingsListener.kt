@@ -87,7 +87,11 @@ fun receiveCredentials(
     // because nothing else will: with no service left connected the upload
     // worker finishes without publishing, and the history would go on saying
     // these rides are waiting.
-    if (repository.abandon(store.disconnected()) > 0) WorkoutPublisher(context).publish(repository)
+    val stored = store.read()
+    val skipped =
+        repository.abandon(CredentialContract.disconnected(stored)) +
+            CredentialContract.owedFrom(stored).entries.sumOf { (id, from) -> repository.abandon(setOf(id), from) }
+    if (skipped > 0) WorkoutPublisher(context).publish(repository)
     return changed
 }
 

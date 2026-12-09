@@ -277,8 +277,17 @@ class ServiceConnections(
         tokens: Map<String, String>,
     ) {
         // Connecting ends a disconnection, which would otherwise go on telling
-        // the watch that this service's rides are not for it.
-        val fields = credentialsFor(connectorId) - CredentialContract.DISCONNECTED_AT + tokens
+        // the watch that this service's rides are not for it. From now on they
+        // are - and only from now on, which the watch is told in case it never
+        // heard about the disconnection at all.
+        val current = credentialsFor(connectorId)
+        val since =
+            if (CredentialContract.DISCONNECTED_AT in current) {
+                mapOf(CredentialContract.OWED_FROM to System.currentTimeMillis().toString())
+            } else {
+                emptyMap()
+            }
+        val fields = current - CredentialContract.DISCONNECTED_AT + since + tokens
         credentials.value = credentials.value + (connectorId to fields)
         withContext(Dispatchers.IO) { runCatching { store.writeCredentials(credentials.value) } }
         // The rider has just signed in by hand, which answers whatever the

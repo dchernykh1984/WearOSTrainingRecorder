@@ -81,6 +81,24 @@ object CredentialContract {
     fun disconnected(credentials: Map<String, Map<String, String>>): Set<String> =
         credentials.filterValues(::isDisconnected).keys
 
+    /**
+     * When a disconnected service was connected again. Rides recorded before
+     * it are not owed to the service.
+     *
+     * The disconnection said so already, but only if the watch heard it. The
+     * phone publishes the latest state and nothing in between, so a rider who
+     * disconnects and reconnects while the watch is out of reach would have it
+     * send the whole backlog the dialog promised it would not.
+     */
+    const val OWED_FROM = "owed_from"
+
+    /** Per connected service that was once disconnected, when it was connected again. */
+    fun owedFrom(credentials: Map<String, Map<String, String>>): Map<String, Long> =
+        credentials
+            .filterValues(::isConnected)
+            .mapNotNull { (id, fields) -> fields[OWED_FROM]?.toLongOrNull()?.let { id to it } }
+            .toMap()
+
     fun encode(credentials: Map<String, Map<String, String>>): String =
         buildJsonObject {
             credentials.forEach { (connectorId, fields) ->

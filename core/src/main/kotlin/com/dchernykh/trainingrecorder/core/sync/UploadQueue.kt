@@ -130,13 +130,20 @@ object UploadQueue {
      * reconnected. The attempts and reasons go too - they describe a connection
      * that no longer exists, and the history would otherwise keep explaining a
      * failure the rider has dealt with.
+     *
+     * [recordedBefore] limits it to rides older than a reconnection, which are
+     * all a reconnected service can be owed nothing for.
      */
     fun abandon(
         workouts: List<WorkoutSummary>,
         connectorIds: Set<String>,
+        recordedBefore: Long = Long.MAX_VALUE,
     ): List<WorkoutSummary> =
         workouts.map { workout ->
-            val dropped = connectorIds.filter { workout.uploads[it] != UploadState.UPLOADED }.toSet()
+            val dropped =
+                connectorIds
+                    .filter { workout.startedAtEpochMs < recordedBefore && workout.uploads[it] != UploadState.UPLOADED }
+                    .toSet()
             if (dropped.isEmpty()) {
                 workout
             } else {
