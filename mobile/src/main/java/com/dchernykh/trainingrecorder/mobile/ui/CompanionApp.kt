@@ -238,7 +238,12 @@ private fun ConnectionList(
                 values = connections.credentialsFor(connector.id),
                 onValueChanged = { key, value -> model.updateCredential(connector.id, key, value) },
                 onConnect = { model.connect(connector.id) },
-                connected = CredentialContract.isConnected(connections.credentialsFor(connector.id)),
+                // Only to a watch that understands it: an older one would keep
+                // the rides waiting and send them all on reconnecting, which is
+                // the opposite of what the dialog says.
+                offerDisconnect =
+                    CredentialContract.isConnected(connections.credentialsFor(connector.id)) &&
+                        connections.watchUnderstandsDisconnect.value,
                 onDisconnect = { model.disconnect(connector.id) },
                 status = connections.statusFor(connector.id),
                 diagnostic = connections.diagnosticFor(connector.id),
