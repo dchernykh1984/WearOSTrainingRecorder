@@ -78,14 +78,14 @@ object CredentialContract {
     fun isDisconnected(fields: Map<String, String>): Boolean = !isConnected(fields) && DISCONNECTED_AT in fields
 
     /**
-     * What a watch app declares when it understands [DISCONNECTED_AT].
+     * Whether Disconnect means anything for a service: something is stored
+     * for it, and it is not disconnected already.
      *
-     * An older one stops uploading to a disconnected service but keeps its
-     * rides waiting, and sends them all the day it is connected again - the
-     * opposite of what the phone tells the rider when they press Disconnect.
-     * So the phone offers the button only to a watch that says it knows.
+     * Not "has a token". A phone can lose its copy of the token while the
+     * watch keeps uploading with the one it was given, and that rider is
+     * exactly the one who needs the button.
      */
-    const val DISCONNECT_CAPABILITY = "trainingrecorder_disconnect"
+    fun canDisconnect(fields: Map<String, String>): Boolean = fields.isNotEmpty() && !isDisconnected(fields)
 
     /** The services the rider has disconnected, whose rides are not for them. */
     fun disconnected(credentials: Map<String, Map<String, String>>): Set<String> =

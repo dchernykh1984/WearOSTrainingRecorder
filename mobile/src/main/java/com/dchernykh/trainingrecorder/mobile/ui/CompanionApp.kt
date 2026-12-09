@@ -238,12 +238,13 @@ private fun ConnectionList(
                 values = connections.credentialsFor(connector.id),
                 onValueChanged = { key, value -> model.updateCredential(connector.id, key, value) },
                 onConnect = { model.connect(connector.id) },
-                // Only to a watch that understands it: an older one would keep
-                // the rides waiting and send them all on reconnecting, which is
-                // the opposite of what the dialog says.
-                offerDisconnect =
-                    CredentialContract.isConnected(connections.credentialsFor(connector.id)) &&
-                        connections.watchUnderstandsDisconnect.value,
+                // Whatever version the watch runs. Offering it only to a watch
+                // that had announced it understood was tried, and the
+                // announcement never arrived: 0.18.0 and 0.18.1 showed the
+                // button to nobody. An older watch app stops uploading to the
+                // service all the same, and settles its waiting rides once it
+                // is updated.
+                offerDisconnect = CredentialContract.canDisconnect(connections.credentialsFor(connector.id)),
                 onDisconnect = { model.disconnect(connector.id) },
                 status = connections.statusFor(connector.id),
                 diagnostic = connections.diagnosticFor(connector.id),
