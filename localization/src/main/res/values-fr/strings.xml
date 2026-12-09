@@ -206,7 +206,7 @@
     <string name="connect_done">Connecte</string>
     <string name="connect_disconnect">Deconnecter</string>
     <string name="connect_disconnect_question">Deconnecter %1$s ?</string>
-    <string name="connect_disconnect_explanation">Sa connexion est supprimee du telephone et de la montre. Les seances qu\'il n\'a pas encore recues ne lui seront pas envoyees, meme si vous le reconnectez. Seules les seances enregistrees ensuite le seront.</string>
+    <string name="connect_disconnect_explanation">Le telephone et la montre cessent d\'utiliser ce compte. Ce que vous avez saisi reste sur ce telephone pour pouvoir vous reconnecter. Les seances qu\'il n\'a pas encore recues ne lui seront pas envoyees, meme apres reconnexion. Seules les seances enregistrees ensuite le seront.</string>
     <string name="connect_disconnected">Deconnecte</string>
     <string name="connect_failed">Connexion impossible. Verifiez les informations et reessayez.</string>
     <string name="connect_no_callback">Le navigateur n\'est pas revenu. Si le telephone restreint cette application en arriere-plan, autorisez-la et reessayez.</string>

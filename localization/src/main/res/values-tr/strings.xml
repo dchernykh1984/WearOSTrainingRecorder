@@ -199,7 +199,7 @@
     <string name="connect_done">Baglandi</string>
     <string name="connect_disconnect">Baglantiyi kes</string>
     <string name="connect_disconnect_question">%1$s baglantisi kesilsin mi?</string>
-    <string name="connect_disconnect_explanation">Oturum bilgisi telefondan ve saatten silinir. Hizmetin henuz almadigi antrenmanlar, yeniden baglansaniz bile ona gonderilmez. Yalnizca sonrasinda kaydedilen antrenmanlar gonderilir.</string>
+    <string name="connect_disconnect_explanation">Telefon ve saat bu hesabi kullanmayi birakir. Girdiginiz bilgiler bu telefonda kalir, boylece daha sonra yeniden baglanabilirsiniz. Hizmetin henuz almadigi antrenmanlar, yeniden baglansaniz bile ona gonderilmez. Yalnizca sonrasinda kaydedilen antrenmanlar gonderilir.</string>
     <string name="connect_disconnected">Baglanti kesildi</string>
     <string name="connect_failed">Baglanilamadi. Bilgileri kontrol edip tekrar deneyin.</string>
     <string name="connect_no_callback">Tarayici uygulamaya donmedi. Telefon bu uygulamayi arka planda kisitliyorsa izin verip tekrar deneyin.</string>

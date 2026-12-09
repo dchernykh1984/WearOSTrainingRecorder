@@ -199,7 +199,7 @@
     <string name="connect_done">कनेक्ट हो गया</string>
     <string name="connect_disconnect">डिस्कनेक्ट करें</string>
     <string name="connect_disconnect_question">%1$s डिस्कनेक्ट करें?</string>
-    <string name="connect_disconnect_explanation">इसका साइन-इन फ़ोन और घड़ी दोनों से हटा दिया जाता है। जो ट्रेनिंग इसे अभी तक नहीं मिली हैं, वे दोबारा कनेक्ट करने पर भी इसे नहीं भेजी जाएँगी। केवल उसके बाद रिकॉर्ड की गई ट्रेनिंग भेजी जाएँगी।</string>
+    <string name="connect_disconnect_explanation">फ़ोन और घड़ी इस खाते का उपयोग बंद कर देंगे। आपने जो दर्ज किया है वह इसी फ़ोन पर रहेगा, ताकि आप बाद में फिर से कनेक्ट कर सकें। जो ट्रेनिंग इसे अभी तक नहीं मिली हैं, वे दोबारा कनेक्ट करने पर भी इसे नहीं भेजी जाएँगी। केवल उसके बाद रिकॉर्ड की गई ट्रेनिंग भेजी जाएँगी।</string>
     <string name="connect_disconnected">डिस्कनेक्ट हो गया</string>
     <string name="connect_failed">कनेक्ट नहीं हो सका। विवरण जाँचें और फिर से प्रयास करें।</string>
     <string name="connect_no_callback">ब्राउज़र वापस नहीं आया। अगर फ़ोन इस ऐप को बैकग्राउंड में सीमित करता है, तो अनुमति दें और फिर कोशिश करें।</string>

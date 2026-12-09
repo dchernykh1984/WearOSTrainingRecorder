@@ -206,7 +206,7 @@
     <string name="connect_done">Verbonden</string>
     <string name="connect_disconnect">Ontkoppelen</string>
     <string name="connect_disconnect_question">%1$s ontkoppelen?</string>
-    <string name="connect_disconnect_explanation">De aanmelding wordt van de telefoon en het horloge verwijderd. Trainingen die de dienst nog niet heeft ontvangen, worden er ook na opnieuw verbinden niet naartoe gestuurd. Alleen trainingen die daarna worden opgenomen, worden verstuurd.</string>
+    <string name="connect_disconnect_explanation">De telefoon en het horloge gebruiken dit account niet meer. Wat je hebt ingevoerd blijft op deze telefoon, zodat je later opnieuw kunt verbinden. Trainingen die de dienst nog niet heeft ontvangen, worden er ook na opnieuw verbinden niet naartoe gestuurd. Alleen trainingen die daarna worden opgenomen, worden verstuurd.</string>
     <string name="connect_disconnected">Ontkoppeld</string>
     <string name="connect_failed">Verbinden mislukt. Controleer de gegevens en probeer opnieuw.</string>
     <string name="connect_no_callback">De browser kwam niet terug. Als de telefoon deze app op de achtergrond beperkt, sta het toe en probeer opnieuw.</string>
