@@ -9,6 +9,7 @@ import com.dchernykh.trainingrecorder.core.connector.UploadResult
 import com.dchernykh.trainingrecorder.core.connector.WorkoutUpload
 import com.dchernykh.trainingrecorder.core.connector.withDiagnostic
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -33,6 +34,12 @@ class GarminConnector(
         Map<String, String>,
         Map<String, String>,
     ) -> HttpUpload.Response = HttpUpload::form,
+    /** Asks how an accepted upload is getting on. */
+    private val getRequest: (String, Map<String, String>) -> HttpUpload.Response = HttpUpload::get,
+    /** Sets the notes of the activity an upload made. */
+    private val putRequest: (String, String, Map<String, String>) -> HttpUpload.Response = HttpUpload::putJson,
+    /** The wait between those questions, which a test has no reason to sit through. */
+    private val pause: suspend (Long) -> Unit = { delay(it) },
     /**
      * Called with the credentials to keep whenever a refresh produces new ones.
      * Garmin rotates the refresh token, so the answer has to be written down or
@@ -84,17 +91,82 @@ class GarminConnector(
         }
 
     /** The complete response, or null when there is no token to send. */
-    private fun send(
+    private suspend fun send(
         upload: WorkoutUpload,
         credentials: Map<String, String>,
     ): HttpUpload.Response? {
         val token = credentials[GarminProtocol.ACCESS_TOKEN].orEmpty()
         if (token.isBlank()) return null
-        return postRequest(
-            GarminProtocol.UPLOAD_URL,
-            listOf(Part.File("file", upload.fileName, upload.openStream)),
-            GarminProtocol.apiHeaders(token),
-        )
+        val headers = GarminProtocol.apiHeaders(token)
+        val response =
+            postRequest(
+                GarminProtocol.UPLOAD_URL,
+                listOf(Part.File("file", upload.fileName, upload.openStream)),
+                headers,
+            )
+        // Not after a 409: that is Garmin saying it holds this file already,
+        // and the activity it holds is not one this upload made.
+        if (response.statusCode in 200..299) credit(response, headers)
+        return response
+    }
+
+    /**
+     * Puts [WorkoutUpload.CREDIT] in the notes of the activity the upload made.
+     *
+     * Best effort, and never at the ride's expense. The ride is on Garmin by
+     * now, and a failure escaping from here would be recorded as a failed
+     * upload - which the queue answers by uploading it again.
+     */
+    private suspend fun credit(
+        uploaded: HttpUpload.Response,
+        headers: Map<String, String>,
+    ) {
+        runCatching {
+            val activityId = activityOf(uploaded, headers) ?: return
+            putRequest(
+                GarminProtocol.activityUrl(activityId),
+                GarminProtocol.descriptionRequest(activityId, WorkoutUpload.CREDIT),
+                headers,
+            )
+        }
+    }
+
+    /**
+     * The activity the upload made, from Garmin's own answers about it.
+     *
+     * Never by looking for an activity that starts when the ride did: a rider
+     * who also records on an Edge has one of those too, starting in the same
+     * second, and this app's name does not belong on it.
+     */
+    private suspend fun activityOf(
+        uploaded: HttpUpload.Response,
+        headers: Map<String, String>,
+    ): Long? =
+        GarminProtocol.activityIdFrom(uploaded.body)
+            ?: GarminProtocol.uploadStatusUrl(uploaded.location)?.let { status -> finishedActivity(status, headers) }
+
+    /**
+     * Asks the status resource a 202 pointed at until the upload is an
+     * activity. Garmin answers 202 while it is still working, then 201 with the
+     * activity in the Location - or 200 with the same body a finished upload
+     * gets. Anything else is an answer too: a duplicate it found, a refusal.
+     */
+    private suspend fun finishedActivity(
+        status: String,
+        headers: Map<String, String>,
+    ): Long? {
+        repeat(STATUS_CHECKS) {
+            pause(STATUS_INTERVAL_MS)
+            val answer = getRequest(status, headers)
+            if (answer.statusCode != ACCEPTED) {
+                return when (answer.statusCode) {
+                    CREATED -> GarminProtocol.activityIdFromLocation(answer.location)
+                    OK -> GarminProtocol.activityIdFrom(answer.body)
+                    else -> null
+                }
+            }
+        }
+        return null
     }
 
     /** A refresh asked for by a refusal rather than by the clock. */
@@ -168,5 +240,17 @@ class GarminConnector(
         val ACCESS_TOKEN = CredentialField(GarminProtocol.ACCESS_TOKEN, secret = true)
         const val MILLIS_PER_SECOND = 1000L
         const val UNAUTHORIZED = 401
+        const val OK = 200
+        const val CREATED = 201
+        const val ACCEPTED = 202
+
+        /**
+         * How long to keep asking about an accepted upload: six looks two
+         * seconds apart, as another client of this same API does. Garmin
+         * suggests a second between them; a small ride is done in a few. Past
+         * that the notes are left alone, and the queue moves on to the next ride.
+         */
+        const val STATUS_CHECKS = 6
+        const val STATUS_INTERVAL_MS = 2_000L
     }
 }

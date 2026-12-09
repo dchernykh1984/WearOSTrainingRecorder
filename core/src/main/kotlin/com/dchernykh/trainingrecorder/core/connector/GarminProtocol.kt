@@ -1,5 +1,14 @@
 package com.dchernykh.trainingrecorder.core.connector
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.net.URI
+
 /**
  * How the app uploads to Garmin Connect, and what its answers mean.
  *
@@ -18,6 +27,76 @@ object GarminProtocol {
     const val ID = "garmin"
 
     const val UPLOAD_URL = "https://connectapi.garmin.com/upload-service/upload/.fit"
+
+    /** An activity, by id; a PUT with some of its fields changes just those. */
+    fun activityUrl(activityId: Long): String = "https://$API_HOST$ACTIVITY_PATH$activityId"
+
+    /**
+     * The activity an upload created, when the answer says so.
+     *
+     * Garmin finishes some uploads before answering and names the activity
+     * here. Most it accepts with a 202 and an empty list of successes, and
+     * finishes afterwards - [uploadStatusUrl] is where to ask, and its answer has
+     * this same shape once the work is done. Null means not yet, not at all, or
+     * a body this does not recognise.
+     */
+    fun activityIdFrom(body: String): Long? {
+        val result = (parse(body) as? JsonObject)?.get("detailedImportResult") as? JsonObject
+        val first = (result?.get("successes") as? JsonArray)?.firstOrNull() as? JsonObject
+        return number(first?.get("internalId"))?.toLong()
+    }
+
+    /**
+     * Where to ask how an accepted upload is getting on: the Location Garmin
+     * sends with a 202.
+     *
+     * Null for anything that is not that resource on Garmin's API host,
+     * because whatever this returns is sent the rider's token.
+     */
+    fun uploadStatusUrl(location: String?): String? {
+        val url =
+            location?.let { runCatching { URI("https://$API_HOST/").resolve(it).normalize() }.getOrNull() }
+                ?: return null
+        val onGarmin = url.scheme == "https" && url.rawAuthority == API_HOST
+        val path = url.rawPath.orEmpty()
+        val isStatus = path.startsWith(STATUS_PATH) && path.length > STATUS_PATH.length
+        return url.toString().takeIf { onGarmin && isStatus && url.rawQuery == null && url.rawFragment == null }
+    }
+
+    /**
+     * The activity a finished upload became, from the Location sent with the
+     * status resource's 201.
+     */
+    fun activityIdFromLocation(location: String?): Long? =
+        location
+            ?.substringAfter(ACTIVITY_PATH, "")
+            ?.toLongOrNull()
+            ?.takeIf { it > 0 }
+
+    /**
+     * The partial update that sets an activity's notes and nothing else.
+     *
+     * The id goes in the body as well as the path, and as a string, because
+     * that is the shape the Python client sends and has seen accepted.
+     */
+    fun descriptionRequest(
+        activityId: Long,
+        description: String,
+    ): String =
+        buildJsonObject {
+            put("activityId", activityId.toString())
+            put("description", description)
+        }.toString()
+
+    private fun parse(body: String): JsonElement? = runCatching { json.parseToJsonElement(body) }.getOrNull()
+
+    private fun number(element: JsonElement?): Double? = (element as? JsonPrimitive)?.content?.toDoubleOrNull()
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private const val API_HOST = "connectapi.garmin.com"
+    private const val ACTIVITY_PATH = "/activity-service/activity/"
+    private const val STATUS_PATH = "/activity-service/activity/status/"
 
     /**
      * The credential keys, named once so both ends cannot drift apart - the

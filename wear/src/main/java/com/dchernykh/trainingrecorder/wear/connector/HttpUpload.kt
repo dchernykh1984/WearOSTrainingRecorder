@@ -36,14 +36,14 @@ object HttpUpload {
     data class Response(
         val statusCode: Int,
         val body: String,
+        /**
+         * Where the answer points next. Garmin accepts most uploads with a 202
+         * and puts the address to ask about the upload here, not in the body.
+         */
+        val location: String? = null,
     )
 
-    /**
-     * A plain form post, for the token exchanges that are not file uploads.
-     *
-     * Returns the body whatever the status: an OAuth error arrives as JSON with
-     * a 4xx, and the caller needs to read it rather than guess.
-     */
+    /** A plain form post, for the token exchanges that are not file uploads. */
     fun form(
         url: String,
         fields: Map<String, String>,
@@ -53,27 +53,48 @@ object HttpUpload {
             fields.entries.joinToString("&") { (key, value) ->
                 "${encode(key)}=${encode(value)}"
             }
+        // The default first, so a caller that needs its own content type or an
+        // authorization header gets the one it asked for.
+        return exchange(
+            "POST",
+            url,
+            mapOf("Content-Type" to "application/x-www-form-urlencoded") + headers,
+            body.toByteArray(),
+        )
+    }
+
+    /** A read, such as asking how an upload is getting on. */
+    fun get(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+    ): Response = exchange("GET", url, headers, body = null)
+
+    /** A JSON body sent with PUT, which changes the fields it names and no others. */
+    fun putJson(
+        url: String,
+        json: String,
+        headers: Map<String, String> = emptyMap(),
+    ): Response = exchange("PUT", url, mapOf("Content-Type" to "application/json") + headers, json.toByteArray())
+
+    private fun exchange(
+        method: String,
+        url: String,
+        headers: Map<String, String>,
+        body: ByteArray?,
+    ): Response {
         val connection = URL(url).openConnection() as HttpURLConnection
         return try {
-            connection.requestMethod = "POST"
-            connection.doOutput = true
+            connection.requestMethod = method
             // Bounded like the upload: a token endpoint that never answers would
             // otherwise hold the whole drain until WorkManager's ten-minute cap.
             connection.connectTimeout = CONNECT_TIMEOUT_MS
             connection.readTimeout = READ_TIMEOUT_MS
-            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-            // After the default, so a caller that needs its own content type or
-            // an authorization header gets the one it asked for.
             headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
-            connection.outputStream.use { it.write(body.toByteArray()) }
-            val status = connection.responseCode
-            val stream =
-                if (status in SUCCESS) {
-                    connection.inputStream
-                } else {
-                    connection.errorStream
-                }
-            Response(status, stream?.bufferedReader()?.use { it.readText() }.orEmpty())
+            if (body != null) {
+                connection.doOutput = true
+                connection.outputStream.use { it.write(body) }
+            }
+            responseOf(connection)
         } finally {
             connection.disconnect()
         }
@@ -99,12 +120,24 @@ object HttpUpload {
             // buffered whole before the first byte goes out.
             connection.setChunkedStreamingMode(BUFFER_BYTES)
             connection.outputStream.use { writeBody(it, parts, boundary) }
-            val status = connection.responseCode
-            val stream = if (status in SUCCESS) connection.inputStream else connection.errorStream
-            Response(status, stream?.bufferedReader()?.use { it.readText() }.orEmpty())
+            responseOf(connection)
         } finally {
             connection.disconnect()
         }
+    }
+
+    /**
+     * The body whatever the status: an OAuth error or a refused upload arrives
+     * as JSON with a 4xx, and the caller needs to read it rather than guess.
+     */
+    private fun responseOf(connection: HttpURLConnection): Response {
+        val status = connection.responseCode
+        val stream = if (status in SUCCESS) connection.inputStream else connection.errorStream
+        return Response(
+            status,
+            stream?.bufferedReader()?.use { it.readText() }.orEmpty(),
+            connection.getHeaderField("Location"),
+        )
     }
 
     private fun writeBody(
