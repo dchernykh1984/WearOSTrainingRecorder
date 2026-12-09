@@ -221,7 +221,7 @@
     <string name="connect_done">Connected</string>
     <string name="connect_disconnect">Disconnect</string>
     <string name="connect_disconnect_question">Disconnect %1$s?</string>
-    <string name="connect_disconnect_explanation">Its sign-in is removed from the phone and the watch. Workouts it has not received yet will not be sent to it, even if you connect again. Only workouts recorded after that will be.</string>
+    <string name="connect_disconnect_explanation">The phone and the watch stop using this account. What you entered stays on this phone, so you can reconnect later. Workouts it has not received yet will not be sent to it even after you reconnect. Only workouts recorded from then on will be.</string>
     <string name="connect_disconnected">Disconnected</string>
     <string name="connect_failed">Could not connect. Check the details and try again.</string>
     <string name="connect_no_callback">The browser never came back. If the phone restricts this app in the background, allow it and try again.</string>

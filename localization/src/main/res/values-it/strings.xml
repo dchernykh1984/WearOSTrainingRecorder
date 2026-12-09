@@ -206,7 +206,7 @@
     <string name="connect_done">Connesso</string>
     <string name="connect_disconnect">Disconnetti</string>
     <string name="connect_disconnect_question">Disconnettere %1$s?</string>
-    <string name="connect_disconnect_explanation">L\'accesso viene rimosso dal telefono e dall\'orologio. Gli allenamenti che non ha ancora ricevuto non gli verranno inviati, nemmeno se lo ricolleghi. Verranno inviati solo quelli registrati dopo.</string>
+    <string name="connect_disconnect_explanation">Il telefono e l\'orologio smettono di usare questo account. Cio che hai inserito resta su questo telefono, cosi puoi ricollegarti in seguito. Gli allenamenti che non ha ancora ricevuto non gli verranno inviati, nemmeno se lo ricolleghi. Verranno inviati solo quelli registrati dopo.</string>
     <string name="connect_disconnected">Disconnesso</string>
     <string name="connect_failed">Impossibile connettersi. Controlla i dati e riprova.</string>
     <string name="connect_no_callback">Il browser non e tornato. Se il telefono limita questa app in background, consentila e riprova.</string>

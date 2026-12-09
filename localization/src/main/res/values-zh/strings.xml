@@ -199,7 +199,7 @@
     <string name="connect_done">已连接</string>
     <string name="connect_disconnect">断开连接</string>
     <string name="connect_disconnect_question">断开 %1$s？</string>
-    <string name="connect_disconnect_explanation">将从手机和手表中删除其登录信息。它尚未收到的训练记录即使重新连接也不会再发送给它，只会发送之后录制的训练记录。</string>
+    <string name="connect_disconnect_explanation">手机和手表将停止使用此账户。您输入的信息会保留在这部手机上，方便以后重新连接。它尚未收到的训练记录即使重新连接也不会再发送给它，只会发送之后录制的训练记录。</string>
     <string name="connect_disconnected">已断开连接</string>
     <string name="connect_failed">无法连接。请检查信息后重试。</string>
     <string name="connect_no_callback">浏览器没有返回应用。如果手机限制该应用后台运行，请解除限制后重试。</string>

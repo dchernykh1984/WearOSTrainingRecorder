@@ -206,7 +206,7 @@
     <string name="connect_done">Pripojeno</string>
     <string name="connect_disconnect">Odpojit</string>
     <string name="connect_disconnect_question">Odpojit %1$s?</string>
-    <string name="connect_disconnect_explanation">Prihlaseni se odstrani z telefonu i z hodinek. Treninky, ktere jeste neprijala, ji nebudou odeslany ani po opetovnem pripojeni. Odeslou se jen treninky zaznamenane potom.</string>
+    <string name="connect_disconnect_explanation">Telefon i hodinky prestanou tento ucet pouzivat. Co jste zadali, zustane v tomto telefonu, takze se muzete pozdeji znovu pripojit. Treninky, ktere jeste neprijal, mu nebudou odeslany ani po opetovnem pripojeni. Odeslou se jen treninky zaznamenane potom.</string>
     <string name="connect_disconnected">Odpojeno</string>
     <string name="connect_failed">Pripojeni se nezdarilo. Zkontrolujte udaje a zkuste to znovu.</string>
     <string name="connect_no_callback">Prohlizec se nevratil. Pokud telefon tuto aplikaci omezuje na pozadi, povolte ji a zkuste to znovu.</string>

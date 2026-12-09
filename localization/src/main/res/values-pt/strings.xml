@@ -206,7 +206,7 @@
     <string name="connect_done">Conectado</string>
     <string name="connect_disconnect">Desconectar</string>
     <string name="connect_disconnect_question">Desconectar %1$s?</string>
-    <string name="connect_disconnect_explanation">O login e removido do telefone e do relogio. Os treinos que o servico ainda nao recebeu nao serao enviados, mesmo que voce conecte de novo. So serao enviados os gravados depois disso.</string>
+    <string name="connect_disconnect_explanation">O telefone e o relogio deixam de usar esta conta. O que voce digitou fica neste telefone, para que possa conectar de novo depois. Os treinos que o servico ainda nao recebeu nao serao enviados, mesmo que voce conecte de novo. So serao enviados os gravados depois disso.</string>
     <string name="connect_disconnected">Desconectado</string>
     <string name="connect_failed">Nao foi possivel conectar. Verifique os dados e tente novamente.</string>
     <string name="connect_no_callback">O navegador nao voltou. Se o telefone restringe este app em segundo plano, permita e tente de novo.</string>

@@ -206,7 +206,7 @@
     <string name="connect_done">Polaczono</string>
     <string name="connect_disconnect">Rozlacz</string>
     <string name="connect_disconnect_question">Rozlaczyc %1$s?</string>
-    <string name="connect_disconnect_explanation">Logowanie zostanie usuniete z telefonu i zegarka. Treningi, ktorych usluga jeszcze nie otrzymala, nie zostana do niej wyslane nawet po ponownym polaczeniu. Wysylane beda tylko treningi nagrane pozniej.</string>
+    <string name="connect_disconnect_explanation">Telefon i zegarek przestana uzywac tego konta. To, co zostalo wpisane, zostaje na tym telefonie, aby mozna bylo polaczyc sie ponownie. Treningi, ktorych usluga jeszcze nie otrzymala, nie zostana do niej wyslane nawet po ponownym polaczeniu. Wysylane beda tylko treningi nagrane pozniej.</string>
     <string name="connect_disconnected">Rozlaczono</string>
     <string name="connect_failed">Nie udalo sie polaczyc. Sprawdz dane i sprobuj ponownie.</string>
     <string name="connect_no_callback">Przegladarka nie wrocila. Jesli telefon ogranicza te aplikacje w tle, zezwol i sprobuj ponownie.</string>
