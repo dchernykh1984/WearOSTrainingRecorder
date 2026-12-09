@@ -337,7 +337,7 @@ class RecordingViewModel(
                     "workout-${ride.startedAtEpochMs}",
                     workout,
                     CONNECTORS,
-                    CredentialStore(getApplication()).disconnected(),
+                    CredentialStore(getApplication()).read(),
                 )
             }
         // Kept when the save failed: the journal is still the only copy, and the
@@ -639,7 +639,7 @@ class RecordingViewModel(
                         "workout-$start",
                         recorded(finished, start),
                         CONNECTORS,
-                        CredentialStore(getApplication()).disconnected(),
+                        CredentialStore(getApplication()).read(),
                     )
                 }
             // The samples are the only copy of the ride until the file exists,

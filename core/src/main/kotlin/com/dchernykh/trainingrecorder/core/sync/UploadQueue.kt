@@ -1,5 +1,6 @@
 package com.dchernykh.trainingrecorder.core.sync
 
+import com.dchernykh.trainingrecorder.core.connector.CredentialContract
 import com.dchernykh.trainingrecorder.core.connector.UploadResult
 import com.dchernykh.trainingrecorder.core.workout.UploadState
 import com.dchernykh.trainingrecorder.core.workout.WorkoutSummary
@@ -157,6 +158,31 @@ object UploadQueue {
         }
 
     /**
+     * Every ride brought into line with the rider's connections.
+     *
+     * A disconnected service is owed nothing. One connected again is owed what
+     * was recorded from the reconnection on, and nothing before it - including
+     * rides the watch saved as skipped because it had not yet heard of the
+     * reconnection, which go back to waiting. Applied to every delivery and
+     * every save alike, so the outcome does not depend on which came first.
+     */
+    fun followConnections(
+        workouts: List<WorkoutSummary>,
+        credentials: Map<String, Map<String, String>>,
+    ): List<WorkoutSummary> =
+        CredentialContract.owedFrom(credentials).entries.fold(
+            abandon(workouts, CredentialContract.disconnected(credentials)),
+        ) { rides, (connectorId, from) ->
+            abandon(rides, setOf(connectorId), from).map { ride ->
+                if (ride.startedAtEpochMs >= from && ride.uploads[connectorId] == UploadState.SKIPPED) {
+                    ride.copy(uploads = ride.uploads + (connectorId to UploadState.PENDING))
+                } else {
+                    ride
+                }
+            }
+        }
+
+    /**
      * Whether an attempt's outcome may be written over what the ride says now.
      *
      * Not over [UploadState.SKIPPED] unless the service took the ride. An
@@ -212,7 +238,7 @@ object UploadQueue {
             .flatMap { workout ->
                 connectorIds
                     .sorted()
-                    .filter { workout.uploads[it] == null || workout.uploads[it] == UploadState.PENDING }
+                    .filter { isOwed(workout, it) }
                     .map {
                         PendingUpload(
                             workoutId = workout.id,
@@ -224,6 +250,16 @@ object UploadQueue {
                         )
                     }
             }
+
+    /**
+     * Whether a ride is still owed to a service: never offered, or offered and
+     * not settled. One definition, because the queue is built from it and an
+     * upload already queued asks it again just before it goes.
+     */
+    fun isOwed(
+        workout: WorkoutSummary,
+        connectorId: String,
+    ): Boolean = workout.uploads[connectorId].let { it == null || it == UploadState.PENDING }
 
     /**
      * When this pair may next be tried.

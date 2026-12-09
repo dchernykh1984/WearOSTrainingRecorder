@@ -25,8 +25,8 @@ class CredentialStore(
 ) {
     /**
      * The app's own directory. A second constructor rather than a defaulted
-     * parameter, so the file-only form needs no Context and the locking below
-     * can be tested on a plain JVM.
+     * parameter, so the file-only form needs no Context and the store can be
+     * tested on a plain JVM.
      */
     constructor(context: Context) : this(File(context.filesDir, "credentials.json"))
 
@@ -104,9 +104,6 @@ class CredentialStore(
     /** Per connector id, the credential map that connector expects. */
     fun read(): Map<String, Map<String, String>> =
         if (file.exists()) CredentialContract.decode(file.readText()).orEmpty() else emptyMap()
-
-    /** The services the rider disconnected, whose rides are not for them. */
-    fun disconnected(): Set<String> = CredentialContract.disconnected(read())
 
     fun clear() {
         file.delete()

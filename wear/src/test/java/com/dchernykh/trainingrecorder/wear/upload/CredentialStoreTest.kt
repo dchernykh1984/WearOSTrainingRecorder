@@ -43,7 +43,7 @@ class CredentialStoreTest {
 
         store.renew(StravaProtocol.ID, connected + (StravaProtocol.ACCESS_TOKEN to "renewed"))
 
-        assertEquals(setOf(StravaProtocol.ID), store.disconnected())
+        assertEquals(setOf(StravaProtocol.ID), CredentialContract.disconnected(store.read()))
         assertFalse(CredentialContract.isConnected(store.read().getValue(StravaProtocol.ID)))
     }
 
@@ -69,7 +69,7 @@ class CredentialStoreTest {
 
         store.writeUnlessChangedSince(fetchedAt, fetched)
 
-        assertEquals(setOf(StravaProtocol.ID), store.disconnected())
+        assertEquals(setOf(StravaProtocol.ID), CredentialContract.disconnected(store.read()))
     }
 
     @Test
