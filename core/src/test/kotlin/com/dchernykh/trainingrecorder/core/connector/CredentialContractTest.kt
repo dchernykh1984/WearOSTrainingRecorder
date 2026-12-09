@@ -99,8 +99,22 @@ class CredentialContractTest {
         // Strava's client secret is the rider's own and the watch needs it to
         // renew a token; only Garmin's password is withheld, and only because
         // the watch has no use for it.
-        val stored = mapOf("strava" to mapOf("client_id" to "1234", "client_secret" to "shh"))
+        val stored = mapOf("strava" to mapOf("client_id" to "1234", "client_secret" to "shh", "access_token" to "t"))
 
         assertEquals(stored, CredentialContract.publishable(stored))
+    }
+
+    @Test
+    fun aServiceWithNothingToUploadWithIsNotSentAtAll() {
+        // A Strava application typed in but never authorized, and a Garmin
+        // account the rider disconnected: the watch can do nothing with either,
+        // and reads a service that had a token going missing as a disconnection.
+        val stored =
+            mapOf(
+                StravaProtocol.ID to mapOf(StravaProtocol.CLIENT_ID to "1234", StravaProtocol.CLIENT_SECRET to "shh"),
+                GarminProtocol.ID to mapOf(GarminProtocol.LOGIN to "rider@example.com", GarminProtocol.PASSWORD to "x"),
+            )
+
+        assertEquals(emptyMap(), CredentialContract.publishable(stored))
     }
 }

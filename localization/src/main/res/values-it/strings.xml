@@ -154,6 +154,7 @@
     <string name="history_failed">Invio rifiutato</string>
     <string name="history_attempts">tentativi: %1$d</string>
     <string name="history_not_sent">Non inviato</string>
+    <string name="history_skipped">Non inviato: disconnesso</string>
     <string name="history_detail_started">Inizio</string>
     <string name="history_detail_duration">Durata</string>
     <string name="history_detail_distance">Distanza</string>
@@ -203,6 +204,10 @@
     <string name="profile_rsc">Cadenza e velocita (corsa)</string>
     <string name="connect_in_progress">Connessione...</string>
     <string name="connect_done">Connesso</string>
+    <string name="connect_disconnect">Disconnetti</string>
+    <string name="connect_disconnect_question">Disconnettere %1$s?</string>
+    <string name="connect_disconnect_explanation">L\'accesso viene rimosso dal telefono e dall\'orologio. Gli allenamenti che non ha ancora ricevuto non gli verranno inviati, nemmeno se lo ricolleghi. Verranno inviati solo quelli registrati dopo.</string>
+    <string name="connect_disconnected">Disconnesso</string>
     <string name="connect_failed">Impossibile connettersi. Controlla i dati e riprova.</string>
     <string name="connect_no_callback">Il browser non e tornato. Se il telefono limita questa app in background, consentila e riprova.</string>
     <string name="connect_needs_application">Inserisci prima Client ID e Secret della tua applicazione.</string>

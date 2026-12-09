@@ -103,6 +103,39 @@ class SegmentSynchronizerTest {
     private fun ok(body: String) = ApiResponse(200, body)
 
     @Test
+    fun aRenewalThatFinishesAfterDisconnectIsNotWrittenBack() {
+        // The rider presses Disconnect while this pass is renewing Strava's
+        // token. Written back, the renewal would connect Strava again behind
+        // them - on the phone, though no longer on the watch.
+        val typed = mapOf(StravaProtocol.CLIENT_ID to "12345", StravaProtocol.CLIENT_SECRET to "shh")
+        val settings = PhoneSettingsStore(File(folder.root, "settings.json"), File(folder.root, "credentials.json"))
+        val expired =
+            typed +
+                mapOf(
+                    StravaProtocol.ACCESS_TOKEN to "token",
+                    StravaProtocol.REFRESH_TOKEN to "refresh",
+                    StravaProtocol.EXPIRES_AT to (now / 1000 - 60).toString(),
+                )
+        settings.writeCredentials(mapOf(StravaProtocol.ID to expired))
+        val synchronizer =
+            SegmentSynchronizer(
+                store = store(),
+                settings = settings,
+                publisher = target,
+                reader = { _, _ -> ok("[]") },
+                refresher = {
+                    settings.writeCredentials(mapOf(StravaProtocol.ID to typed))
+                    mapOf(StravaProtocol.ACCESS_TOKEN to "renewed", StravaProtocol.REFRESH_TOKEN to "refresh-2")
+                },
+                now = { now },
+            )
+
+        synchronizer.sync(SyncTrigger.MANUAL)
+
+        assertEquals(typed, settings.readCredentials()[StravaProtocol.ID])
+    }
+
+    @Test
     fun aStarredSegmentIsFetchedWholeAndSentToTheWatch() {
         val outcome =
             synchronizer { url ->

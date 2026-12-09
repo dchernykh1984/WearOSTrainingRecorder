@@ -51,10 +51,7 @@ class SettingsListener : WearableListenerService() {
                     dataMap.getString(SettingsStore.KEY_PAYLOAD)?.let { SettingsStore(this).write(it) }
                 CredentialContract.PATH ->
                     dataMap.getString(CredentialContract.KEY_PAYLOAD)?.let {
-                        // Reconnecting is also the one moment that can undo a
-                        // give-up: the rides a service refused ten times refused
-                        // them under credentials that have just been replaced.
-                        WorkoutRepository(this).reinstate(CredentialStore(this).write(it))
+                        receiveCredentials(this, it)
                         // A service the rider just connected has a backlog
                         // waiting for it: everything recorded before they got
                         // round to setting it up.
@@ -63,6 +60,30 @@ class SettingsListener : WearableListenerService() {
             }
         }
     }
+}
+
+/**
+ * Stores credentials from the phone and does what they mean for the rides.
+ *
+ * Both ways they arrive come through here - the listener, and the pull a watch
+ * makes when the app starts - so the two cannot drift apart. Returns the
+ * services whose credentials changed.
+ */
+fun receiveCredentials(
+    context: Context,
+    payload: String,
+): Set<String> {
+    val receipt = CredentialStore(context).write(payload)
+    val repository = WorkoutRepository(context)
+    // Reconnecting is also the one moment that can undo a give-up: the rides a
+    // service refused ten times refused them under credentials that have just
+    // been replaced.
+    repository.reinstate(receipt.changed)
+    // Told to the phone from here, because nothing else will: with no service
+    // left connected the upload worker finishes without publishing, and the
+    // history would go on saying these rides are waiting.
+    if (repository.abandon(receipt.disconnected) > 0) WorkoutPublisher(context).publish(repository)
+    return receipt.changed
 }
 
 /**

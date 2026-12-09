@@ -36,26 +36,33 @@ class CredentialStore(
      * rather than on the contents would hand a permanently broken service ten
      * more attempts every time the rider touched an unrelated setting, which is
      * the retry loop the give-up rule exists to stop.
+     *
+     * It also says which services the rider has just disconnected, which is
+     * [CredentialContract.receive]'s decision, and that is what is kept.
      */
-    fun write(payload: String): Set<String> {
+    fun write(payload: String): CredentialContract.Receipt {
         // Parsed before it replaces anything: a payload we cannot read would
         // otherwise wipe working credentials and leave every upload stuck.
-        val incoming = CredentialContract.decode(payload) ?: return emptySet()
-        val previous = read()
-        val changed = incoming.filter { (connectorId, fields) -> previous[connectorId] != fields }.keys
+        val incoming =
+            CredentialContract.decode(payload)
+                ?: return CredentialContract.Receipt(read(), emptySet(), emptySet())
+        val receipt = CredentialContract.receive(read(), incoming)
         val temporary = File(file.parentFile, file.name + ".part")
-        temporary.writeText(payload)
+        temporary.writeText(CredentialContract.encode(receipt.kept))
         // Narrowed before it is moved into place, so the file is never briefly
         // world-readable under its final name.
         temporary.setReadable(false, false)
         temporary.setReadable(true, true)
         temporary.renameTo(file)
-        return changed
+        return receipt
     }
 
     /** Per connector id, the credential map that connector expects. */
     fun read(): Map<String, Map<String, String>> =
         if (file.exists()) CredentialContract.decode(file.readText()).orEmpty() else emptyMap()
+
+    /** The services the rider disconnected, whose new rides are not for them. */
+    fun disconnected(): Set<String> = CredentialContract.disconnected(read())
 
     fun clear() {
         file.delete()

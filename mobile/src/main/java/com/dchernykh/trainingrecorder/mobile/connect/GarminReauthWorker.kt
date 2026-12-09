@@ -57,7 +57,11 @@ class GarminReauthWorker(
                     lastAttemptEpochMs = lastAttempt,
                     lastOutcome = lastOutcome,
                     nowEpochMs = System.currentTimeMillis(),
-                    hasCredentials = login.isNotBlank() && password.isNotBlank(),
+                    // The token too: a rider who disconnected Garmin keeps
+                    // their login typed in, and signing in again for them is
+                    // connecting what they have just turned off.
+                    hasCredentials =
+                        login.isNotBlank() && password.isNotBlank() && CredentialContract.isConnected(credentials),
                 )
             if (!due) return@withContext Result.success()
 

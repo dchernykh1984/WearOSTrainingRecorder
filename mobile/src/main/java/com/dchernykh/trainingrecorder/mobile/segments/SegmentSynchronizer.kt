@@ -1,5 +1,6 @@
 package com.dchernykh.trainingrecorder.mobile.segments
 
+import com.dchernykh.trainingrecorder.core.connector.CredentialContract
 import com.dchernykh.trainingrecorder.core.connector.SegmentPlan
 import com.dchernykh.trainingrecorder.core.connector.SegmentSync
 import com.dchernykh.trainingrecorder.core.connector.ServiceDiagnostics
@@ -254,8 +255,11 @@ class SegmentSynchronizer(
         }
         val renewed = refresher.refresh(credentials) ?: return credentials[StravaProtocol.ACCESS_TOKEN]
         val stored = settings.readCredentials()
-        val merged = stored + (StravaProtocol.ID to (stored[StravaProtocol.ID].orEmpty() + renewed))
-        settings.writeCredentials(merged)
+        // Not written back if the rider disconnected Strava while this was
+        // renewing: that would connect it again behind them.
+        if (CredentialContract.isConnected(stored[StravaProtocol.ID].orEmpty())) {
+            settings.writeCredentials(stored + (StravaProtocol.ID to (stored[StravaProtocol.ID].orEmpty() + renewed)))
+        }
         return renewed[StravaProtocol.ACCESS_TOKEN]
     }
 

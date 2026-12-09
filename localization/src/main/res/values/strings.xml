@@ -169,6 +169,7 @@
     <string name="history_failed">Upload refused</string>
     <string name="history_attempts">attempts: %1$d</string>
     <string name="history_not_sent">Not sent anywhere</string>
+    <string name="history_skipped">Not sent: disconnected</string>
     <string name="history_detail_started">Started</string>
     <string name="history_detail_duration">Duration</string>
     <string name="history_detail_distance">Distance</string>
@@ -218,6 +219,10 @@
     <string name="profile_rsc">Cadence and speed (running)</string>
     <string name="connect_in_progress">Connecting...</string>
     <string name="connect_done">Connected</string>
+    <string name="connect_disconnect">Disconnect</string>
+    <string name="connect_disconnect_question">Disconnect %1$s?</string>
+    <string name="connect_disconnect_explanation">Its sign-in is removed from the phone and the watch. Workouts it has not received yet will not be sent to it, even if you connect again. Only workouts recorded after that will be.</string>
+    <string name="connect_disconnected">Disconnected</string>
     <string name="connect_failed">Could not connect. Check the details and try again.</string>
     <string name="connect_no_callback">The browser never came back. If the phone restricts this app in the background, allow it and try again.</string>
     <string name="connect_needs_application">Enter your application\'s Client ID and Secret first.</string>

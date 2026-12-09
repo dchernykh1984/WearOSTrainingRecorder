@@ -154,6 +154,7 @@
     <string name="history_failed">Odeslani odmitnuto</string>
     <string name="history_attempts">pokusy: %1$d</string>
     <string name="history_not_sent">Nikam neodeslano</string>
+    <string name="history_skipped">Neodeslano: odpojeno</string>
     <string name="history_detail_started">Zacatek</string>
     <string name="history_detail_duration">Trvani</string>
     <string name="history_detail_distance">Vzdalenost</string>
@@ -203,6 +204,10 @@
     <string name="profile_rsc">Kadence a rychlost (beh)</string>
     <string name="connect_in_progress">Pripojovani...</string>
     <string name="connect_done">Pripojeno</string>
+    <string name="connect_disconnect">Odpojit</string>
+    <string name="connect_disconnect_question">Odpojit %1$s?</string>
+    <string name="connect_disconnect_explanation">Prihlaseni se odstrani z telefonu i z hodinek. Treninky, ktere jeste neprijala, ji nebudou odeslany ani po opetovnem pripojeni. Odeslou se jen treninky zaznamenane potom.</string>
+    <string name="connect_disconnected">Odpojeno</string>
     <string name="connect_failed">Pripojeni se nezdarilo. Zkontrolujte udaje a zkuste to znovu.</string>
     <string name="connect_no_callback">Prohlizec se nevratil. Pokud telefon tuto aplikaci omezuje na pozadi, povolte ji a zkuste to znovu.</string>
     <string name="connect_needs_application">Nejprve zadejte Client ID a Secret sve aplikace.</string>

@@ -147,6 +147,7 @@
     <string name="history_failed">上传被拒绝</string>
     <string name="history_attempts">尝试次数：%1$d</string>
     <string name="history_not_sent">尚未发送</string>
+    <string name="history_skipped">未发送：已断开连接</string>
     <string name="history_detail_started">开始</string>
     <string name="history_detail_duration">时长</string>
     <string name="history_detail_distance">距离</string>
@@ -196,6 +197,10 @@
     <string name="profile_rsc">步频与速度（跑步）</string>
     <string name="connect_in_progress">正在连接...</string>
     <string name="connect_done">已连接</string>
+    <string name="connect_disconnect">断开连接</string>
+    <string name="connect_disconnect_question">断开 %1$s？</string>
+    <string name="connect_disconnect_explanation">将从手机和手表中删除其登录信息。它尚未收到的训练记录即使重新连接也不会再发送给它，只会发送之后录制的训练记录。</string>
+    <string name="connect_disconnected">已断开连接</string>
     <string name="connect_failed">无法连接。请检查信息后重试。</string>
     <string name="connect_no_callback">浏览器没有返回应用。如果手机限制该应用后台运行，请解除限制后重试。</string>
     <string name="connect_needs_application">请先填写应用的 Client ID 和 Secret。</string>
