@@ -30,9 +30,10 @@ import java.io.File
 class SettingsListener : WearableListenerService() {
     override fun onDataChanged(events: com.google.android.gms.wearable.DataEventBuffer) {
         events.forEach { event ->
-            // A deletion is how the phone revokes credentials, and handling only
-            // TYPE_CHANGED would leave the watch uploading with a token the
-            // rider has just disconnected.
+            // The phone dropping its credentials item altogether. Disconnect
+            // does not work this way - it sends the service as disconnected -
+            // but handling only TYPE_CHANGED would leave the watch uploading
+            // with tokens the phone no longer holds.
             if (event.type == DataEvent.TYPE_DELETED) {
                 if (event.dataItem.uri.path == CredentialContract.PATH) CredentialStore(this).clear()
                 // A segment the rider unstarred. Deleting rather than ignoring,
@@ -73,17 +74,21 @@ fun receiveCredentials(
     context: Context,
     payload: String,
 ): Set<String> {
-    val receipt = CredentialStore(context).write(payload)
+    val store = CredentialStore(context)
+    val changed = store.write(payload)
     val repository = WorkoutRepository(context)
     // Reconnecting is also the one moment that can undo a give-up: the rides a
     // service refused ten times refused them under credentials that have just
     // been replaced.
-    repository.reinstate(receipt.changed)
-    // Told to the phone from here, because nothing else will: with no service
-    // left connected the upload worker finishes without publishing, and the
-    // history would go on saying these rides are waiting.
-    if (repository.abandon(receipt.disconnected) > 0) WorkoutPublisher(context).publish(repository)
-    return receipt.changed
+    repository.reinstate(changed)
+    // Every delivery, not only the one that brought the disconnection: it
+    // changes nothing once done, and a watch that died halfway through the
+    // first time finishes the job on the next. Told to the phone from here,
+    // because nothing else will: with no service left connected the upload
+    // worker finishes without publishing, and the history would go on saying
+    // these rides are waiting.
+    if (repository.abandon(store.disconnected()) > 0) WorkoutPublisher(context).publish(repository)
+    return changed
 }
 
 /**
