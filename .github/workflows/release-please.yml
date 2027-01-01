@@ -45,3 +45,22 @@ jobs:
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
     secrets: inherit
+
+  # Old builds only take up room (dchernykh1984/cycling-site#835): once the APKs are on a
+  # release, the ten newest releases stay; the older ones go, their tags stay.
+  keep-ten-releases:
+    needs: [release-please, build-apks]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete all but the ten newest releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 1000 --exclude-drafts --json tagName,publishedAt \
+            --jq '[.[] | select(.tagName | test("^v[0-9]"))] | sort_by(.publishedAt) | reverse | .[10:][].tagName' |
+            while read -r tag; do gh release delete "$tag" --yes; sleep 1; done

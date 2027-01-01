@@ -156,7 +156,8 @@ jobs:
       # R8 is on for release builds, so a crash report from a published APK is
       # unreadable without the mapping file for that exact build. It lives only in
       # the runner's build directory, so publish it alongside the APK or the
-      # obfuscation becomes permanent for anyone debugging that release.
+      # obfuscation becomes permanent for anyone debugging that release. It goes with
+      # the release itself once ten newer ones are out (release-please.yml).
       - name: Stage R8 mapping files
         run: |
           for module in wear mobile; do

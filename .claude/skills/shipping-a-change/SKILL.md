@@ -83,6 +83,9 @@ gh release view vX.Y.Z --json assets --jq '.assets[] | select(.name|endswith(".a
 
 Only the watch APK matters for recording; the phone one is the companion.
 
+Only the ten newest releases stay: each release deletes the older ones with their R8
+mapping files, their tags stay (`keep-ten-releases` in `release-please.yml`).
+
 ## Reporting back
 
 Lead with the conclusion in a sentence or two. What shipped, what the user has
