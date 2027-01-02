@@ -16,7 +16,7 @@ updates:
           - "*"
     ignore:
       # AGP 9 / Gradle 9 have no stable detekt release (only 2.0.0-alpha), and
-      # CodeQL cannot extract Kotlin >= 2.3.30. Both are CI gates, so these
+      # CodeQL cannot extract Kotlin >= 2.4.30. Both are CI gates, so these
       # majors break the pipeline. Revisit when the tooling catches up.
       - dependency-name: "com.android.application"
         versions: [">=9"]
@@ -38,6 +38,10 @@ updates:
         versions: [">=2.3"]
       - dependency-name: "org.jetbrains.kotlin:*"
         versions: [">=2.3"]
+      # The id `kotlin` is bumped through now, the two plugins above being held:
+      # patches CodeQL still reads may come, 2.5.0 came this way and did not pass.
+      - dependency-name: "org.jetbrains.kotlin.jvm"
+        versions: [">=2.4.30"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
