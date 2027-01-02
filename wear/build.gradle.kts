@@ -153,7 +153,7 @@ dependencies {
         implementation("com.google.guava:guava:33.8.0-android") {
             because("GHSA-5mg8-w23w-74h3 and GHSA-7g45-4rm6-3mm3 are fixed in 32.0.0")
         }
-        implementation("com.google.protobuf:protobuf-javalite:4.36.2") {
+        implementation("com.google.protobuf:protobuf-javalite:4.37.1") {
             because("GHSA-735f-pc8j-v9w8 (CVSS 8.7) is fixed in 3.25.5")
         }
     }
